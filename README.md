@@ -1,6 +1,7 @@
 # Nahariya en 3D
 
 Maqueta 3D navegable de Nahariya. Proyecto independiente del Portal de Nahariya (mapa isométrico).
+Publicada en https://nahariya-3d.vercel.app (Vercel, conectado a este repositorio) y en https://sverlij.github.io/nahariya-3d/. Cada cambio en `main` se publica solo en las dos.
 Sitio estático: sin compilación ni servidor propio. Necesita servirse por HTTP (no abre con doble clic).
 
     python -m http.server 8000     # y abrir http://localhost:8000
