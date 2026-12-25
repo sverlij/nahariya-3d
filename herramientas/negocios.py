@@ -486,6 +486,8 @@ school=colegio
 post_office=doar paquete carta
 bus_station=colectivo egged omnibus
 train_station=tren'''.split('\n'))}
+# negocios con direccion en otra localidad: Karmiel, Mesilat Zion, Maalot, Acre, Yaara, Ben Ami y Makr
+OTRA=['אופטיקה מבט','חוות השליו','כהן - רוגוזינסקי','אושרית כהן','גולדן סוויט','משק אריאל','Keep Smile']
 # informacion publicada por la guia NANA (nana.org.il/directory)
 NANA={'Cacao HaGalil':dict(d=['Chocolates artesanales, cajas de regalo y talleres para hacerlos uno mismo.','שוקולד בעבודת יד, מארזי מתנה וסדנאות.','Handmade chocolates, gift boxes and hands-on workshops.'],t=['+972555003696'],w='972555003696',i=1)}
 sa=lambda s:''.join(q for q in unicodedata.normalize('NFD',s.lower()) if not unicodedata.combining(q))
@@ -518,6 +520,8 @@ L=[l for l in L if l[0] not in fuera or l[2].startswith(('o.','sitio:'))]
 for l in L:
   l[5]=re.sub(r'^\+([2-489]\d{7}|5\d{8})(972)?$',r'+972\1',l[5])
   if 'youtube.com/feed' in l[6]:l[6]=''
+  # su direccion es de otra localidad: sin punto en el mapa y sin vidriera
+  if any(q in l[0] for q in OTRA):l[8]=None;l[11:12]=[1]
 open(R/'data/lugares.json','w').write('[\n'+',\n'.join(json.dumps(l,ensure_ascii=False,separators=(',',':')) for l in L)+'\n]')
 rub={};chi={};N=[];usa=collections.Counter();sinr=[]
 idx=lambda d,v:d.setdefault(tuple(v),len(d))
@@ -554,6 +558,7 @@ for l in L:
   if na.get('w'):o['wa']=na['w']
   if na.get('i'):o['i']=1
   if r['confidence']<.7:o['q']=1
+  if any(q in n for q in OTRA):o['z']=1
   N.append(o)
 json.dump({'fecha':'2026-12','rubros':[list(v) for v in rub],'ofrece':[list(v) for v in chi],'l':N},open(R/'data/negocios.json','w'),ensure_ascii=False,separators=(',',':'))
 B=[o for o in N if o];print('sacados',len(fuera),'lugares',len(L),'negocios',len(B),{k:sum(1 for o in B if k in o) for k in 'r g c t m f w d q h'.split()},'rubros',len(rub),'ofrece',len(chi),'bytes',(R/'data/negocios.json').stat().st_size);print('sin rubro',sinr)
