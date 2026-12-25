@@ -1,0 +1,1282 @@
+[
+{
+"num": 210,
+"dir": "שלמה המלך 17 (מאחורי יד לבנים)",
+"en": "Shlomo HaMelech 17 (behind Yad LaBanim)",
+"nota": "מאחורי יד לבנים; district 3; shelter #210; dual-purpose underground",
+"lon": 35.10293,
+"lat": 32.99886
+},
+{
+"num": 211,
+"dir": "יפה נוף 16",
+"en": "Yafe Nof St. 16",
+"nota": "district 3; shelter #211 underground",
+"lon": 35.10109,
+"lat": 32.99664
+},
+{
+"num": 212,
+"dir": "שלמה המלך פינת נחמיה 6",
+"en": "Shlomo HaMelech corner of Nehemia St. 6",
+"nota": "district 3; shelter #212 underground",
+"lon": 35.10417,
+"lat": 33.00057
+},
+{
+"num": 213,
+"dir": "יפה נוף 1 פינת איסי לה מולינו",
+"en": "Yafe Nof 1 corner of Issy Le Moulineau",
+"nota": "district 3; shelter #213 underground",
+"lon": 35.10035,
+"lat": 32.99546
+},
+{
+"num": 219,
+"dir": "מול נחמיה 16",
+"en": "Opposite Nehemia 16",
+"nota": "district 3; shelter #219; dual-purpose underground",
+"lon": 35.10405,
+"lat": 33.00218
+},
+{
+"num": 220,
+"dir": "מול יפה נוף 21",
+"en": "Opposite Yafe Nof 21",
+"nota": "district 3; shelter #220 underground",
+"lon": 35.10128,
+"lat": 32.99757
+},
+{
+"num": 221,
+"dir": "יפה נוף 29",
+"en": "Yafe Nof St. 29",
+"nota": "district 3; shelter #221 underground",
+"lon": 35.10106,
+"lat": 32.99856
+},
+{
+"num": 225,
+"dir": "יפה נוף 1",
+"en": "Yafe Nof St. 1",
+"nota": "district 3; shelter #225; dual-purpose underground",
+"lon": 35.100348,
+"lat": 32.995458
+},
+{
+"num": 226,
+"dir": "יפה נוף 42",
+"en": "Yafe Nof St. 42",
+"nota": "district 3; shelter #226; dual-purpose underground",
+"lon": 35.10053,
+"lat": 33.00042
+},
+{
+"num": 227,
+"dir": "שביל יהונתן 1",
+"en": "Yehonatan Path 1",
+"nota": "district 3; shelter #227 underground",
+"lon": 35.10309,
+"lat": 32.9963
+},
+{
+"num": 228,
+"dir": "ירושלים בין 25 - 27",
+"en": "Jerusalem St. between 25-27",
+"nota": "district 3; shelter #228 underground",
+"lon": 35.09805,
+"lat": 33.00854
+},
+{
+"num": 229,
+"dir": "מאחורי יפה נוף 16",
+"en": "Behind Yafe Nof St. 16",
+"nota": "district 3; shelter #229 underground",
+"lon": 35.101086,
+"lat": 32.996639
+},
+{
+"num": 230,
+"dir": "שלמה המלך מול בית מס' 30",
+"en": "Shlomo HaMelech, opposite building no. 30",
+"nota": "district 3; shelter #230 underground",
+"lon": 35.10306,
+"lat": 32.9989
+},
+{
+"num": 231,
+"dir": "שאול המלך 40",
+"en": "Shaul HaMelech St. 40",
+"nota": "district 3; shelter #231 underground",
+"lon": 35.10382,
+"lat": 32.99808
+},
+{
+"num": 232,
+"dir": "ירושלים 12",
+"en": "Jerusalem St. 12",
+"nota": "district 3; shelter #232 underground",
+"lon": 35.09947,
+"lat": 32.99648
+},
+{
+"num": 233,
+"dir": "עזרא 27",
+"en": "Ezra St. 27",
+"nota": "district 3; shelter #233 underground",
+"lon": 35.10206,
+"lat": 33.00307
+},
+{
+"num": 234,
+"dir": "שאול המלך 2 פינת איסי לה מולינו",
+"en": "Shaul HaMelech 2 corner of Issy Le Moulineau",
+"nota": "district 3; shelter #234 underground",
+"lon": 35.1023,
+"lat": 32.99435
+},
+{
+"num": 235,
+"dir": "שלמה המלך 12, פינת נחמיה",
+"en": "Shlomo HaMelech 12, corner of Nehemia",
+"nota": "district 3; shelter #235 underground",
+"lon": 35.10309,
+"lat": 32.99813
+},
+{
+"num": 236,
+"dir": "דוד המלך 7-9 שביל שאול המלך",
+"en": "David HaMelech 7-9, Shaul HaMelech path",
+"nota": "district 3; shelter #236 underground",
+"lon": 35.10234,
+"lat": 32.99513
+},
+{
+"num": 237,
+"dir": "אפריים שריר 4",
+"en": "Ephraim Shrir St. 4",
+"nota": "district 3; shelter #237 underground",
+"lon": 35.09842,
+"lat": 32.99569
+},
+{
+"num": 238,
+"dir": "אפרים שריר 18",
+"en": "Ephraim Shrir St. 18",
+"nota": "district 3; shelter #238 underground",
+"lon": 35.09887,
+"lat": 32.99685
+},
+{
+"num": 239,
+"dir": "אפרים שריר 24",
+"en": "Ephraim Shrir St. 24",
+"nota": "district 3; shelter #239 underground",
+"lon": 35.09912,
+"lat": 32.99772
+},
+{
+"num": 240,
+"dir": "אפרים שריר 32",
+"en": "Ephraim Shrir St. 32",
+"nota": "district 3; shelter #240 underground",
+"lon": 35.09948,
+"lat": 32.99916
+},
+{
+"num": 241,
+"dir": "יפה נוף 43 פינת משה סנה",
+"en": "Yafe Nof 43 corner of Moshe Sneh",
+"nota": "district 3; shelter #241 underground",
+"lon": 35.10047,
+"lat": 33.00146
+},
+{
+"num": 242,
+"dir": "יפה נוף 32",
+"en": "Yafe Nof St. 32",
+"nota": "district 3; shelter #242 underground",
+"lon": 35.10073,
+"lat": 32.99956
+},
+{
+"num": 243,
+"dir": "מאחורי עזרא 23 בחניית בית ספר אוסישקין",
+"en": "Behind Ezra 23, in Osishkin school parking lot",
+"nota": "district 3; shelter #243 underground",
+"lon": 35.10242,
+"lat": 33.00284
+},
+{
+"num": 244,
+"dir": "יפה נוף 16 (ליד המקווה)",
+"en": "Yafe Nof 16 (near the mikveh)",
+"nota": "ליד המקווה; district 3; shelter #244 ground",
+"lon": 35.101086,
+"lat": 32.996639
+},
+{
+"num": 300,
+"dir": "אשכול 24 (ליד גן שורשים)",
+"en": "Eshkol 24 (near Shorashim garden)",
+"nota": "ליד גן שורשים; district 2; shelter #300 underground",
+"lon": 35.10541,
+"lat": 33.00391
+},
+{
+"num": 301,
+"dir": "רבי עקיבא ליד בית מס' 1",
+"en": "Rabbi Akiva, near building no. 1",
+"nota": "district 2; shelter #301 underground",
+"lon": 35.10791,
+"lat": 33.01024
+},
+{
+"num": 302,
+"dir": "קיבוץ גלויות (מאחורי 47) ליד בית ספר רמב\"ם",
+"en": "Kibbutz Galuyot (behind 47), near Rambam school",
+"nota": "מאחורי 47; district 2; shelter #302; dual-purpose underground",
+"lon": 35.09756,
+"lat": 33.00791
+},
+{
+"num": 303,
+"dir": "מאחורי אביר יעקב 31 - (ליד גן רמב\"ם)",
+"en": "Behind Abir Yaakov 31 (near Rambam garden)",
+"nota": "ליד גן רמב\"ם; district 2; shelter #303; dual-purpose underground",
+"lon": 35.10506,
+"lat": 33.00951
+},
+{
+"num": 304,
+"dir": "השרון 96 (ליד בית ספר אילנות)",
+"en": "HaSharon 96 (near Ilanot school)",
+"nota": "ליד בית ספר אילנות; district 2; shelter #304 underground",
+"lon": 35.10375,
+"lat": 33.00633
+},
+{
+"num": 309,
+"dir": "מול הגלעד 7 (מתחת לחנויות)",
+"en": "Opposite HaGilad 7 (under the shops)",
+"nota": "מתחת לחנויות; district 2; shelter #309 ground",
+"lon": 35.10218,
+"lat": 33.0071
+},
+{
+"num": 314,
+"dir": "דרך יחיעם מאחורי השיירה 1",
+"en": "Yehiam Rd. behind HaShayara 1",
+"nota": "district 2; shelter #314 underground",
+"lon": 35.10596,
+"lat": 33.00783
+},
+{
+"num": 315,
+"dir": "אביר יעקב 11 (חניית כצנלסון)",
+"en": "Abir Yaakov 11 (Katznelson parking lot)",
+"nota": "חניית כצנלסון; district 2; shelter #315 underground",
+"lon": 35.10287,
+"lat": 33.00851
+},
+{
+"num": 317,
+"dir": "חנה סנש (ליד בניין 12)",
+"en": "Hana Senesh (near building 12)",
+"nota": "ליד בניין 12; district 2; shelter #317 underground",
+"lon": 35.10132,
+"lat": 33.00816
+},
+{
+"num": 318,
+"dir": "מול וייסבורג 7",
+"en": "Opposite Weissburg 7",
+"nota": "district 2; shelter #318 underground",
+"lon": 35.10078,
+"lat": 33.00635
+},
+{
+"num": 319,
+"dir": "עמק יזרעאל 10",
+"en": "Emek Yizrael St. 10",
+"nota": "district 2; shelter #319 underground",
+"lon": 35.10448,
+"lat": 33.00582
+},
+{
+"num": 320,
+"dir": "השיירה פינת רמבם 2",
+"en": "HaShayara corner of Rambam St. 2",
+"nota": "district 2; shelter #320; dual-purpose underground",
+"lon": 35.10732,
+"lat": 33.00912
+},
+{
+"num": 367,
+"dir": "בן צבי 23",
+"en": "Ben Tzvi St. 23",
+"nota": "district 2; shelter #367; dual-purpose underground",
+"lon": 35.098051,
+"lat": 33.008536
+},
+{
+"num": 368,
+"dir": "חנה סנש מול בניין 13",
+"en": "Hana Senesh, opposite building 13",
+"nota": "district 2; shelter #368; dual-purpose underground",
+"lon": 35.101318,
+"lat": 33.008158
+},
+{
+"num": 369,
+"dir": "קיבוץ גלויות 50 -52",
+"en": "Kibbutz Galuyot St. 50-52",
+"nota": "district 2; shelter #369 underground",
+"lon": 35.10552,
+"lat": 33.01185
+},
+{
+"num": 370,
+"dir": "הזיתים 9",
+"en": "HaZeitim St. 9",
+"nota": "district 2; shelter #370 underground",
+"lon": 35.11011,
+"lat": 33.00969
+},
+{
+"num": 372,
+"dir": "הנגב 2",
+"en": "HaNegev St. 2",
+"nota": "district 2; shelter #372; dual-purpose underground",
+"lon": 35.10636,
+"lat": 33.00667
+},
+{
+"num": 373,
+"dir": "השרון 11",
+"en": "HaSharon St. 11",
+"nota": "district 2; shelter #373 underground",
+"lon": 35.10428,
+"lat": 33.0062
+},
+{
+"num": 374,
+"dir": "הרב מימון (מקביל לרמב\"ם 15)",
+"en": "HaRav Maimon (parallel to Rambam 15)",
+"nota": "מקביל לרמב\"ם 15; district 2; shelter #374 underground",
+"lon": 35.1088,
+"lat": 33.00927
+},
+{
+"num": 375,
+"dir": "ק. גלויות 54-56",
+"en": "Kibbutz Galuyot St. 54-56",
+"nota": "district 2; shelter #375 underground",
+"lon": 35.098051,
+"lat": 33.008536
+},
+{
+"num": 376,
+"dir": "עקיבא פינת השיירה 18",
+"en": "Akiva corner of HaShayara St. 18",
+"nota": "district 2; shelter #376 underground",
+"lon": 35.10669,
+"lat": 33.0101
+},
+{
+"num": 377,
+"dir": "רבי עקיבא מאחורי בית 5",
+"en": "Rabbi Akiva, behind building St. 5",
+"nota": "district 2; shelter #377 underground",
+"lon": 35.107911,
+"lat": 33.010245
+},
+{
+"num": 378,
+"dir": "שביל הלל 3",
+"en": "Hillel Path 3",
+"nota": "district 2; shelter #378 underground",
+"lon": 35.11014,
+"lat": 33.00911
+},
+{
+"num": 379,
+"dir": "השרון 19 ליד המקווה",
+"en": "HaSharon 19, near the mikveh",
+"nota": "district 2; shelter #379 underground",
+"lon": 35.10285,
+"lat": 33.006
+},
+{
+"num": 380,
+"dir": "דרך סטרומה 3 (אחרי מרכז החנויות)",
+"en": "Struma Rd. 3 (after the shopping center)",
+"nota": "אחרי מרכז החנויות; district 2; shelter #380; dual-purpose underground",
+"lon": 35.10324,
+"lat": 33.00779
+},
+{
+"num": 381,
+"dir": "מול וייסבורג 9",
+"en": "Opposite Weissburg 9",
+"nota": "district 2; shelter #381 underground",
+"lon": 35.10059,
+"lat": 33.00637
+},
+{
+"num": 382,
+"dir": "מאחורי קיבוץ 59 מועדון נוער",
+"en": "Behind Kibbutz Galuyot 59, youth club",
+"nota": "district 2; shelter #382 underground",
+"lon": 35.098051,
+"lat": 33.008536
+},
+{
+"num": 383,
+"dir": "חנה סנש מול בניין 7 מאחורי החניות",
+"en": "Hana Senesh, opposite building 7, behind the parking lots",
+"nota": "district 2; shelter #383 underground",
+"lon": 35.101318,
+"lat": 33.008158
+},
+{
+"num": 384,
+"dir": "מול יחיעם 1 במעברה פינת הגלעד",
+"en": "Opposite Yehiam 1, at the passage corner of HaGilad",
+"nota": "district 2; shelter #384 underground",
+"lon": 35.1079,
+"lat": 33.00829
+},
+{
+"num": 385,
+"dir": "קיבוץ גלויות על יד בניין 53",
+"en": "Kibbutz Galuyot, next to building St. 53",
+"nota": "district 2; shelter #385 underground",
+"lon": 35.10536,
+"lat": 33.01216
+},
+{
+"num": 387,
+"dir": "נחלת אשר 22 (מול המכולת)",
+"en": "Nahalat Asher 22 (opposite the grocery store)",
+"nota": "מול המכולת; district 2; shelter #387 underground",
+"lon": 35.10236,
+"lat": 33.01028
+},
+{
+"num": 388,
+"dir": "אביר יעקב 24 (מתחת לישיבה)",
+"en": "Abir Yaakov 24 (under the yeshiva)",
+"nota": "מתחת לישיבה; district 2; shelter #388 underground",
+"lon": 35.10469,
+"lat": 33.00878
+},
+{
+"num": 389,
+"dir": "מאחורי יחיעם 40/1",
+"en": "Behind Yehiam St. 40/1",
+"nota": "district 2; shelter #389 underground",
+"lon": 35.10657,
+"lat": 33.00738
+},
+{
+"num": 390,
+"dir": "ליד יחיעם 2",
+"en": "Near Yehiam 2",
+"nota": "district 2; shelter #390 underground",
+"lon": 35.10315,
+"lat": 33.00742
+},
+{
+"num": 391,
+"dir": "שביל הלל (מאחורי כיבוי אש - סמוך לרמב\"ם 8)",
+"en": "Hillel Path (behind fire station, near Rambam 8)",
+"nota": "מאחורי כיבוי אש - סמוך לרמב\"ם 8; district 2; shelter #391; dual-purpose underground",
+"lon": 35.10806,
+"lat": 33.00917
+},
+{
+"num": 392,
+"dir": "יחיעם מאחורי 41",
+"en": "Yehiam, behind St. 41",
+"nota": "district 2; shelter #392 underground",
+"lon": 35.10435,
+"lat": 33.00747
+},
+{
+"num": 393,
+"dir": "השרון 1 (בפארק)",
+"en": "HaSharon 1 (in the park)",
+"nota": "בפארק; district 2; shelter #393; dual-purpose underground",
+"lon": 35.10554,
+"lat": 33.00675
+},
+{
+"num": 394,
+"dir": "השרון 19",
+"en": "HaSharon St. 19",
+"nota": "district 2; shelter #394 underground",
+"lon": 35.102854,
+"lat": 33.006
+},
+{
+"num": 395,
+"dir": "מאחורי הגלעד 1",
+"en": "Behind HaGilad St. 1",
+"nota": "district 2; shelter #395 underground",
+"lon": 35.10204,
+"lat": 33.00621
+},
+{
+"num": 396,
+"dir": "רבי עקיבא פינת רמבם 24 (מול מגרש הטניס)",
+"en": "Rabbi Akiva corner of Rambam 24 (opposite tennis court)",
+"nota": "מול מגרש הטניס; district 2; shelter #396; dual-purpose underground",
+"lon": 35.10968,
+"lat": 33.00955
+},
+{
+"num": 397,
+"dir": "אביר יעקב 27",
+"en": "Abir Yaakov St. 27",
+"nota": "district 2; shelter #397; dual-purpose underground",
+"lon": 35.10468,
+"lat": 33.0092
+},
+{
+"num": 398,
+"dir": "נחלת אשר 25",
+"en": "Nahalat Asher St. 25",
+"nota": "district 2; shelter #398 underground",
+"lon": 35.10208,
+"lat": 33.01043
+},
+{
+"num": 399,
+"dir": "קיבוץ גלויות 55",
+"en": "Kibbutz Galuyot St. 55",
+"nota": "district 2; shelter #399 underground",
+"lon": 35.10519,
+"lat": 33.01235
+},
+{
+"num": 400,
+"dir": "יהודה המכבי 26",
+"en": "Yehuda HaMaccabi St. 26",
+"nota": "district 1; shelter #400 underground",
+"lon": 35.10696,
+"lat": 33.02575
+},
+{
+"num": 407,
+"dir": "החשמונאים 4-6",
+"en": "HaHashmonaim St. 4-6",
+"nota": "district 1; shelter #407 underground",
+"lon": 35.10596,
+"lat": 33.02031
+},
+{
+"num": 408,
+"dir": "החלוץ 37",
+"en": "HaChalutz St. 37",
+"nota": "district 1; shelter #408 underground",
+"lon": 35.10716,
+"lat": 33.02447
+},
+{
+"num": 409,
+"dir": "החשמונאים 11",
+"en": "HaHashmonaim St. 11",
+"nota": "district 1; shelter #409 underground",
+"lon": 35.10677,
+"lat": 33.01948
+},
+{
+"num": 410,
+"dir": "החלוץ 67",
+"en": "HaChalutz St. 67",
+"nota": "district 1; shelter #410; dual-purpose underground",
+"lon": 35.10557,
+"lat": 33.02113
+},
+{
+"num": 411,
+"dir": "החלוץ 26",
+"en": "HaChalutz St. 26",
+"nota": "district 1; shelter #411 ground",
+"lon": 35.10914,
+"lat": 33.02295
+},
+{
+"num": 412,
+"dir": "יהודה המכבי 17",
+"en": "Yehuda HaMaccabi St. 17",
+"nota": "district 1; shelter #412 underground",
+"lon": 35.10809,
+"lat": 33.02534
+},
+{
+"num": 413,
+"dir": "מול יהודה המכבי 29",
+"en": "Opposite Yehuda HaMaccabi 29",
+"nota": "district 1; shelter #413 underground",
+"lon": 35.10653,
+"lat": 33.02527
+},
+{
+"num": 414,
+"dir": "החלוץ 59-63",
+"en": "HaChalutz St. 59-63",
+"nota": "district 1; shelter #414 underground",
+"lon": 35.10585,
+"lat": 33.02178
+},
+{
+"num": 415,
+"dir": "טרומפלדור 15",
+"en": "Trumpeldor St. 15",
+"nota": "district 1; shelter #415 underground",
+"lon": 35.10569,
+"lat": 33.01875
+},
+{
+"num": 416,
+"dir": "טרומפלדור 30",
+"en": "Trumpeldor St. 30",
+"nota": "district 1; shelter #416 underground",
+"lon": 35.10704,
+"lat": 33.01859
+},
+{
+"num": 417,
+"dir": "מול החלוץ 14",
+"en": "Opposite HaChalutz 14",
+"nota": "district 1; shelter #417 underground",
+"lon": 35.10894,
+"lat": 33.02184
+},
+{
+"num": 418,
+"dir": "החלוץ 51-53",
+"en": "HaChalutz St. 51-53",
+"nota": "district 1; shelter #418; dual-purpose underground",
+"lon": 35.10606,
+"lat": 33.02242
+},
+{
+"num": 419,
+"dir": "החשמונאים 11 (צמוד למקווה)",
+"en": "HaHashmonaim 11 (adjacent to the mikveh)",
+"nota": "צמוד למקווה; district 1; shelter #419 underground",
+"lon": 35.106771,
+"lat": 33.019478
+},
+{
+"num": 420,
+"dir": "כ\"ג יורדי הסירה (אחרי החלוץ 14)",
+"en": "Kaf-Gimel Yordei HaSira (after HaChalutz 14)",
+"nota": "אחרי החלוץ 14; district 1; shelter #420 underground",
+"lon": 35.108936,
+"lat": 33.02184
+},
+{
+"num": 421,
+"dir": "יהודה המכבי 7",
+"en": "Yehuda HaMaccabi St. 7",
+"nota": "district 1; shelter #421 underground",
+"lon": 35.10914,
+"lat": 33.02445
+},
+{
+"num": 422,
+"dir": "מול יהודה המכבי 18",
+"en": "Opposite Yehuda HaMaccabi 18",
+"nota": "district 1; shelter #422 underground",
+"lon": 35.10922,
+"lat": 33.025
+},
+{
+"num": 423,
+"dir": "יהודה המכבי 33/1",
+"en": "Yehuda HaMaccabi St. 33/1",
+"nota": "district 1; shelter #423 underground",
+"lon": 35.10623,
+"lat": 33.02498
+},
+{
+"num": 442,
+"dir": "מאחורי החלוץ 52",
+"en": "Behind HaChalutz St. 52",
+"nota": "district 1; shelter #442; dual-purpose underground",
+"lon": 35.10592,
+"lat": 33.02327
+},
+{
+"num": 425,
+"dir": "יהודה המרדכי 14 פינת החלוץ",
+"en": "Yehuda HaMordechai 14 corner of HaChalutz",
+"nota": "district 1; shelter #425 underground",
+"lon": 35.10593,
+"lat": 33.02274
+},
+{
+"num": 426,
+"dir": "חומה ומגדל 8",
+"en": "Homa UMigdal St. 8",
+"nota": "district 1; shelter #426 underground",
+"lon": 35.10977,
+"lat": 33.02336
+},
+{
+"num": 427,
+"dir": "החלוץ 5 (ליד ביה\"ס כף החיים)",
+"en": "HaChalutz 5 (near Kaf HaChaim school)",
+"nota": "ליד ביה\"ס כף החיים; district 1; shelter #427; dual-purpose underground",
+"lon": 35.10833,
+"lat": 33.02105
+},
+{
+"num": 428,
+"dir": "טרומפלדור 3 פינת שביל מצדה",
+"en": "Trumpeldor 3 corner of Masada path",
+"nota": "district 1; shelter #428 underground",
+"lon": 35.10511,
+"lat": 33.02033
+},
+{
+"num": 429,
+"dir": "טרומפלדור 18",
+"en": "Trumpeldor St. 18",
+"nota": "district 1; shelter #429 underground",
+"lon": 35.10559,
+"lat": 33.01834
+},
+{
+"num": 430,
+"dir": "טרומפלדור 43",
+"en": "Trumpeldor St. 43",
+"nota": "district 1; shelter #430 underground",
+"lon": 35.10814,
+"lat": 33.02025
+},
+{
+"num": 431,
+"dir": "טרמפלדור מאחורי בית מס' 36",
+"en": "Trumpeldor, behind building no. St. 36",
+"nota": "district 1; shelter #431 underground",
+"lon": 35.088,
+"lat": 32.98821
+},
+{
+"num": 432,
+"dir": "החלוץ 47",
+"en": "HaChalutz St. 47",
+"nota": "district 1; shelter #432 underground",
+"lon": 35.10593,
+"lat": 33.02331
+},
+{
+"num": 433,
+"dir": "מול החלוץ 51",
+"en": "Opposite HaChalutz 51",
+"nota": "district 1; shelter #433 underground",
+"lon": 35.106063,
+"lat": 33.022417
+},
+{
+"num": 434,
+"dir": "החלוץ 39-41",
+"en": "HaChalutz St. 39-41",
+"nota": "district 1; shelter #434 underground",
+"lon": 35.10704,
+"lat": 33.02421
+},
+{
+"num": 435,
+"dir": "החלוץ30",
+"en": "HaChalutz St. 30",
+"nota": "district 1; shelter #435 underground",
+"lon": 35.10889,
+"lat": 33.02381
+},
+{
+"num": 436,
+"dir": "החלוץ 10/5",
+"en": "HaChalutz St. 10/5",
+"nota": "district 1; shelter #436 underground",
+"lon": 35.1088,
+"lat": 33.0215
+},
+{
+"num": 437,
+"dir": "החלוץ 22 (מול הכדורגל)",
+"en": "HaChalutz 22 (opposite the football field)",
+"nota": "מול הכדורגל; district 1; shelter #437 underground",
+"lon": 35.10913,
+"lat": 33.02257
+},
+{
+"num": 438,
+"dir": "החלוץ 45",
+"en": "HaChalutz St. 45",
+"nota": "district 1; shelter #438; dual-purpose underground",
+"lon": 35.10606,
+"lat": 33.02352
+},
+{
+"num": 439,
+"dir": "החלוץ 69 פינת הל\"ה",
+"en": "HaChalutz 69 corner of HaLamed-Heh",
+"nota": "district 1; shelter #439 underground",
+"lon": null,
+"lat": null
+},
+{
+"num": 440,
+"dir": "זמנהוף 5 (מול מגרש הכדורגל)",
+"en": "Zamenhof 5 (opposite the football field)",
+"nota": "מול מגרש הכדורגל; district 1; shelter #440 underground",
+"lon": 35.10827,
+"lat": 33.02262
+},
+{
+"num": 441,
+"dir": "החלוץ 35",
+"en": "HaChalutz St. 35",
+"nota": "district 1; shelter #441; dual-purpose underground",
+"lon": 35.10742,
+"lat": 33.02425
+},
+{
+"num": 507,
+"dir": "ארלוזורוב 40 (מועדון אנוש)",
+"en": "Arlosoroff 40 (Enosh Club)",
+"nota": "מועדון אנוש; district 1; shelter #507; dual-purpose underground",
+"lon": 35.09611,
+"lat": 33.02309
+},
+{
+"num": 508,
+"dir": "הגדוד העברי 10",
+"en": "HaGadud HaIvri St. 10",
+"nota": "district 4; shelter #508; dual-purpose underground",
+"lon": 35.09495,
+"lat": 33.01913
+},
+{
+"num": 509,
+"dir": "העליה גורדון 7",
+"en": "HaAliya Gordon St. 7",
+"nota": "district 4; shelter #509 underground",
+"lon": 35.09312,
+"lat": 33.01818
+},
+{
+"num": 510,
+"dir": "ההגנה 38",
+"en": "HaHagana St. 38",
+"nota": "district 4; shelter #510 underground",
+"lon": 35.09738,
+"lat": 33.02238
+},
+{
+"num": 512,
+"dir": "בן גאון 18 (צמוד לגן בוטני)",
+"en": "Ben Gaon 18 (adjacent to the botanical garden)",
+"nota": "צמוד לגן בוטני; district 4; shelter #512 underground",
+"lon": 35.10032,
+"lat": 33.02616
+},
+{
+"num": 513,
+"dir": "יצחק שדה 1",
+"en": "Yitzhak Sadeh St. 1",
+"nota": "district 4; shelter #513; dual-purpose underground",
+"lon": 35.10017,
+"lat": 33.01822
+},
+{
+"num": 514,
+"dir": "ליד ארלזורוב 44",
+"en": "Near Arlosoroff 44",
+"nota": "district 4; shelter #514 ground",
+"lon": 35.09623,
+"lat": 33.02371
+},
+{
+"num": 515,
+"dir": "אלרוזורוב 19 (פינת גורדון)",
+"en": "Arlosoroff 19 (corner of Gordon)",
+"nota": "פינת גורדון; district 4; shelter #515 ground",
+"lon": 35.09404,
+"lat": 33.0186
+},
+{
+"num": 516,
+"dir": "ההדס 4 פינת העליה",
+"en": "HaHadas 4 corner of HaAliya",
+"nota": "district 4; shelter #516 underground",
+"lon": 35.09383,
+"lat": 33.02143
+},
+{
+"num": 517,
+"dir": "ביאליק  7",
+"en": "Bialik St. 7",
+"nota": "district 4; shelter #517 underground",
+"lon": 35.09528,
+"lat": 33.02158
+},
+{
+"num": 518,
+"dir": "שביל הרקפת 6",
+"en": "Rakefet Path 6",
+"nota": "district 4; shelter #518 underground",
+"lon": 35.09758,
+"lat": 33.02015
+},
+{
+"num": 519,
+"dir": "שביל ההרדוף 1",
+"en": "Harduf Path 1",
+"nota": "district 4; shelter #519 underground",
+"lon": 35.09541,
+"lat": 33.02481
+},
+{
+"num": 521,
+"dir": "ארלוזורוב 27",
+"en": "Arlosoroff St. 27",
+"nota": "district 4; shelter #521 underground",
+"lon": 35.09383,
+"lat": 33.0196
+},
+{
+"num": 522,
+"dir": "יבנה (בכניסה לאשל 1)",
+"en": "Yavne (at the entrance to Eshel 1)",
+"nota": "בכניסה לאשל 1; district 4; shelter #522 underground",
+"lon": 35.09544,
+"lat": 33.01837
+},
+{
+"num": 523,
+"dir": "יבנה פינת דרך השומר 6",
+"en": "Yavne corner of Hashomer Rd. 6",
+"nota": "district 4; shelter #523 underground",
+"lon": 35.09477,
+"lat": 33.01789
+},
+{
+"num": 524,
+"dir": "שביל האורן פינת מסריק 29",
+"en": "Oren Path corner of Masaryk 29",
+"nota": "district 4; shelter #524 underground",
+"lon": 35.09797,
+"lat": 33.01774
+},
+{
+"num": 526,
+"dir": "קרן קיימת לישראל - פינת יצחק שדה 18",
+"en": "Keren Kayemet LeIsrael - corner of Yitzhak Sadeh St. 18",
+"nota": "district 4; shelter #526 underground",
+"lon": 35.10052,
+"lat": 33.02189
+},
+{
+"num": 527,
+"dir": "אלרוזרוב 43 פינת ביאליק",
+"en": "Arlosoroff 43 corner of Bialik",
+"nota": "district 4; shelter #527; dual-purpose underground",
+"lon": 35.09465,
+"lat": 33.02174
+},
+{
+"num": 529,
+"dir": "ההגנה 5 א",
+"en": "HaHagana St. 5A",
+"nota": "district 4; shelter #529 underground",
+"lon": 35.09621,
+"lat": 33.01691
+},
+{
+"num": 531,
+"dir": "הגדוד העיברי 6",
+"en": "HaGadud HaIvri St. 6",
+"nota": "district 4; shelter #531 underground",
+"lon": 35.09566,
+"lat": 33.01905
+},
+{
+"num": 532,
+"dir": "ארלוזורוב פינת הנרקיס 3",
+"en": "Arlosoroff corner of HaNarkis St. 3",
+"nota": "district 4; shelter #532 underground",
+"lon": 35.09667,
+"lat": 33.02268
+},
+{
+"num": 533,
+"dir": "ארלוזורוב 26 בחצר ביה\"ס רמז",
+"en": "Arlosoroff 26, in the courtyard of Remez school",
+"nota": "district 4; shelter #533; dual-purpose underground",
+"lon": 35.09461,
+"lat": 33.02091
+},
+{
+"num": 534,
+"dir": "האשל 2",
+"en": "HaEshel St. 2",
+"nota": "district 4; shelter #534 underground",
+"lon": 35.09434,
+"lat": 33.01765
+},
+{
+"num": 535,
+"dir": "העליה פינת הוורד 3",
+"en": "HaAliya corner of HaVered St. 3",
+"nota": "district 4; shelter #535 underground",
+"lon": 35.09432,
+"lat": 33.02357
+},
+{
+"num": 536,
+"dir": "שביל הנורית 1 פינת ההגנה",
+"en": "Nurit Path 1 corner of HaHagana",
+"nota": "district 4; shelter #536; dual-purpose underground",
+"lon": 35.09785,
+"lat": 33.01953
+},
+{
+"num": 560,
+"dir": "בן גאון 31",
+"en": "Ben Gaon St. 31",
+"nota": "district 4; shelter #560 underground",
+"lon": 35.09677,
+"lat": 33.02687
+},
+{
+"num": 562,
+"dir": "ההגנה44",
+"en": "HaHagana St. 44",
+"nota": "district 4; shelter #562 underground",
+"lon": 35.09613,
+"lat": 33.02614
+},
+{
+"num": 563,
+"dir": "בורכוב 7",
+"en": "Borochov St. 7",
+"nota": "district 4; shelter #563 underground",
+"lon": 35.09685,
+"lat": 33.02626
+},
+{
+"num": 700,
+"dir": "הקישון 6",
+"en": "HaKishon St. 6",
+"nota": "district 7; shelter #700; dual-purpose underground",
+"lon": 35.0938,
+"lat": 32.98855
+},
+{
+"num": 701,
+"dir": "נורדאו 18",
+"en": "Nordau St. 18",
+"nota": "district 5+6; shelter #701 underground",
+"lon": 35.09268,
+"lat": 33.01091
+},
+{
+"num": 702,
+"dir": "המיסדים 2 פינת העצמאות",
+"en": "HaMeyasdim 2 corner of HaAtzmaut",
+"nota": "district 5+6; shelter #702 underground",
+"lon": 35.09988,
+"lat": 33.00892
+},
+{
+"num": 711,
+"dir": "קרן היסוד 20/31",
+"en": "Keren HaYesod St. 20/31",
+"nota": "district 5+6; shelter #711; dual-purpose underground",
+"lon": 35.09637,
+"lat": 33.00319
+},
+{
+"num": 712,
+"dir": "רמז 34 (ליד הגן הציבורי)",
+"en": "Remez 34 (near the public garden)",
+"nota": "ליד הגן הציבורי; district 5+6; shelter #712; dual-purpose underground",
+"lon": 35.09024,
+"lat": 33.00189
+},
+{
+"num": 717,
+"dir": "רמז 33 (ליד הגן הציבורי)",
+"en": "Remez 33 (near the public garden)",
+"nota": "ליד הגן הציבורי; district 5+6; shelter #717; dual-purpose underground",
+"lon": 35.09044,
+"lat": 33.00107
+},
+{
+"num": 718,
+"dir": "רמז 29",
+"en": "Remez St. 29",
+"nota": "district 5+6; shelter #718; dual-purpose underground",
+"lon": 35.09081,
+"lat": 33.00274
+},
+{
+"num": 719,
+"dir": "שי עגנון 32",
+"en": "Shai Agnon St. 32",
+"nota": "district 5+6; shelter #719 underground",
+"lon": 35.09251,
+"lat": 33.00258
+},
+{
+"num": 720,
+"dir": "בלפור 35/1",
+"en": "Balfour St. 35/1",
+"nota": "district 5+6; shelter #720 underground",
+"lon": 35.08984,
+"lat": 33.00262
+},
+{
+"num": 721,
+"dir": "בלפור 22",
+"en": "Balfour St. 22",
+"nota": "district 5+6; shelter #721 underground",
+"lon": 35.08991,
+"lat": 33.00466
+},
+{
+"num": 722,
+"dir": "המגינים 4",
+"en": "HaMaginim St. 4",
+"nota": "district 5+6; shelter #722; dual-purpose underground",
+"lon": 35.09193,
+"lat": 32.99886
+},
+{
+"num": 723,
+"dir": "המגינים 12",
+"en": "HaMaginim St. 12",
+"nota": "district 5+6; shelter #723; dual-purpose underground",
+"lon": 35.09171,
+"lat": 32.99804
+},
+{
+"num": 725,
+"dir": "דוד אלעזר 1 פינת ז'בוטנסקי",
+"en": "David Elazar 1 corner of Jabotinsky",
+"nota": "district 5+6; shelter #725; dual-purpose underground",
+"lon": 35.0908,
+"lat": 33.00877
+},
+{
+"num": 731,
+"dir": "דרך בר יהודה 6 ברחבה",
+"en": "Bar Yehuda Rd. 6, in the plaza",
+"nota": "district 5+6; shelter #731; dual-purpose ground",
+"lon": 35.09853,
+"lat": 33.00817
+},
+{
+"num": 734,
+"dir": "המיסדיים 5 - שביל הגנים",
+"en": "HaMeyasdim 5 - Garden Path",
+"nota": "district 5+6; shelter #734; dual-purpose underground",
+"lon": 35.09491,
+"lat": 33.00817
+},
+{
+"num": 735,
+"dir": "שי עגנון 37 פארק אופירה",
+"en": "Shai Agnon 37, Ofira Park",
+"nota": "district 5+6; shelter #735; dual-purpose underground",
+"lon": 35.09331,
+"lat": 33.00116
+},
+{
+"num": 736,
+"dir": "קפלן 46",
+"en": "Kaplan St. 46",
+"nota": "district 5+6; shelter #736; dual-purpose underground",
+"lon": 35.08757,
+"lat": 33.00038
+},
+{
+"num": null,
+"dir": "בן צבי 48",
+"en": "Ben Tzvi St. 48",
+"nota": "אביר יעקב; district 3; dual-purpose underground",
+"lon": null,
+"lat": null
+},
+{
+"num": null,
+"dir": "עזרא 1",
+"en": "Ezra St. 1",
+"nota": "בי״ס אוסישקין; district 3; dual-purpose underground",
+"lon": 35.10329,
+"lat": 33.00035
+},
+{
+"num": null,
+"dir": "אביר יעקב 15",
+"en": "Abir Yaakov St. 15",
+"nota": "בי״ס כצנלסון; district 2; dual-purpose underground",
+"lon": 35.10276,
+"lat": 33.00942
+},
+{
+"num": null,
+"dir": "ביאליק ושביל הכלנית",
+"en": "Bialik and Kalanit path",
+"nota": "בי״ס רמז; district 4; dual-purpose underground",
+"lon": 35.09474,
+"lat": 33.01999
+},
+{
+"num": null,
+"dir": "האיריס 44",
+"en": "HaIris St. 44",
+"nota": "בי״ס בגין; district 5+6; dual-purpose underground",
+"lon": 35.08971,
+"lat": 32.99612
+},
+{
+"num": null,
+"dir": "בלפור 71",
+"en": "Balfour St. 71",
+"nota": "בי״ס גולדה; district 5+6; dual-purpose underground",
+"lon": 35.09004,
+"lat": 32.99826
+},
+{
+"num": null,
+"dir": "רמז 8",
+"en": "Remez St. 8",
+"nota": "בי״ס ויצמן; district 5+6; dual-purpose underground",
+"lon": 35.09112,
+"lat": 33.00564
+},
+{
+"num": null,
+"dir": "ויצמן 88 פינת סולד",
+"en": "Weizmann 88 corner of Szold",
+"nota": "אולפנת אורט הראל; district 5+6; dual-purpose underground",
+"lon": 35.09185,
+"lat": 33.00344
+},
+{
+"num": null,
+"dir": "פנחס לבון 1",
+"en": "Pinchas Lavon St. 1",
+"nota": "אורט מח״ט פסגות; district 5+6; dual-purpose underground",
+"lon": 35.09906,
+"lat": 33.01025
+}
+]

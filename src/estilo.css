@@ -51,6 +51,10 @@ header>*{pointer-events:auto}
 #yo{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none}#yo b{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;background:#1a73e8;border:3.5px solid #fff;box-shadow:0 1px 5px #14283f88}
 #yo i{display:none;position:absolute;left:-34px;top:-50px;width:68px;height:50px;transform-origin:50% 100%;background:linear-gradient(#1a73e800,#1a73e8bb);clip-path:polygon(0 0,100% 0,50% 100%)}#yo.mira i{display:block}
 #gps .c{fill:currentColor;stroke:none}#gps.on{color:#1a5fd0;background:var(--pap)!important;box-shadow:inset 0 0 0 3px #1a73e8,0 2px 8px #14283f44}#gps.busca{animation:late 1s ease-in-out infinite alternate}@keyframes late{to{background:#bcd6fb}}
+#bref{background:#b3261e!important;font-weight:700;display:flex;align-items:center;gap:7px}#bref svg,#refu svg{width:22px;height:22px}#ctl #refu{display:none;background:#b3261e;color:#fff}.pie #ctl #refu{display:grid}
+#card .al{background:#b3261e;color:#fff;border-radius:10px;padding:9px 12px;font-size:15px;line-height:1.35;font-weight:500}#card .me{color:var(--ink);font:700 19px/1.25 Rubik,system-ui,sans-serif;margin-top:12px}#card .he{font-size:18px;font-weight:700}#card .act .r{background:#b3261e;color:#fff;font-weight:700}#card .li{border:0;background:none;padding:12px 0;margin:-12px 0;color:var(--azul);text-decoration:underline;font-size:14px;cursor:pointer}
+#card.rf .cu{max-height:min(38vh,460px)}#card.rf .al{font-size:14px;padding:8px 11px}@media(min-width:700px){#card.rf .cu{max-height:min(58vh,520px)}}
+#res .rfl{padding:2px 4px}#res .rfb{min-height:52px;border-radius:10px;background:#fff;border:3px solid #b3261e;color:#b3261e;font-weight:700;font-size:17px;text-align:center}
 @media(max-height:470px){#ctl{grid-template-columns:auto auto}}
 @media(min-width:900px){#cats{width:calc(100vw - 24px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
