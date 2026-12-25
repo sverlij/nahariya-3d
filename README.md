@@ -18,6 +18,11 @@ Sitio estático: sin compilación ni servidor propio. Necesita servirse por HTTP
 - `data/arreglos.json` : corregir la categoría de un lugar u ocultarlo.
 - `herramientas/descargar.py` baja los datos a `fuentes/` (Overture y OpenStreetMap por Overpass); `herramientas/preparar.py` genera `data/` (requieren pyarrow, geopandas); `herramientas/direcciones.py` corrige fichas mal ubicadas usando su dirección.
 
+## Pantalla de entrada
+- El buscador es la única puerta: sin escribir muestra las 11 categorías e "Ir a"; al elegir una, el mapa muestra solo esa y queda una etiqueta para quitarla.
+- De lejos se rotulan cinco puntos de referencia (`HITOS` en `main.js`); los negocios aparecen al acercarse (`CERCA`) o al elegir una categoría.
+- Botón rojo de refugio: apagado a pedido, sin emergencia vigente. Para tenerlo siempre a la vista, `ALERTA=true` en `main.js`.
+
 ## Qué es real y qué es estimado
 - Real: contornos de edificios, calles y su sentido, costa, canal, vías, cruces, semáforos, paradas, negocios (Overture Maps 2026-12-16: OpenStreetMap, Microsoft, Meta). Escuelas, baños, agua, estacionamientos, plazas y miradores: OpenStreetMap, diciembre 2026.
 - Refugios: lista municipal de marzo de 2026 leída en miklat.co.il (el sitio municipal no responde a conexiones desde fuera). Los puntos salen de la dirección y se comprobaron contra la calle: 129 bien, 20 aproximados, 11 sin punto (solo dirección). Falta confirmarlos en la calle.

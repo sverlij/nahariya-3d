@@ -8,9 +8,11 @@
 - GPS y "Refugio más cercano", con los refugios y las 144 migunyot de las listas municipales.
 - Cinco idiomas: español, hebreo, inglés, ruso y francés. Un enlace puede abrir en uno: `?lang=he`.
 - Publicado en https://nahariya-3d.vercel.app y en https://sverlij.github.io/nahariya-3d/. Cada cambio en `main` se publica solo en las dos.
+- Entrada con menos ruido visual: buscador con categorías e "Ir a", pocos carteles de lejos, caminar y vista a la derecha.
+- Pieza en la vitrina de Bina Labs, en hebreo e inglés.
 
 ## Falta
-- Landing de Bina Labs: agregar la pieza en la tercera fila de la vitrina (hebreo e inglés). Está lista en `bina-nahariya-3d.zip`, con sus pasos en `LEEME.md`.
+- Probar la nueva entrada en un teléfono real y que un nativo lea sus textos en hebreo, ruso y francés.
 - Que lean los textos una persona que hable ruso y otra que hable francés, sobre todo el aviso de alarma.
 - Confirmar en la calle los refugios de punto aproximado y los que no tienen punto.
 - Opcional: sumar menús y horarios desde las páginas de los negocios.
