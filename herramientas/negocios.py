@@ -3,8 +3,9 @@ Correr despues de preparar.py. Fuente: fuentes/place.parquet (Overture Maps, dat
 Lo que ofrece cada uno sale de su rubro y de palabras de su propio nombre (CHIPS); nada se inventa.
 Los rubros mal puestos por la fuente se corrigen en RUBRO_DE (por nombre)."""
 import json,re,math,unicodedata,pathlib,collections,pyarrow.parquet as pq
+from idiomas import N as OTROS,mas
 R=pathlib.Path(__file__).parent.parent;KX=111320*math.cos(math.radians(33.0065));KY=110900
-# rubro de la fuente (uno o varios) | es | he | en
+# rubro de la fuente (uno o varios) | es | he | en (ruso y frances: idiomas.py). En data/negocios.json el orden es es, he, en, ru, fr
 RUB='''beauty_salon,personal_or_beauty_service|Salón de belleza|מכון יופי|Beauty salon
 hair_salon|Peluquería|מספרה|Hair salon
 barber|Barbería|ברברשופ|Barber shop
@@ -493,13 +494,13 @@ NANA={'Cacao HaGalil':dict(d=['Chocolates artesanales, cajas de regalo y tallere
 sa=lambda s:''.join(q for q in unicodedata.normalize('NFD',s.lower()) if not unicodedata.combining(q))
 RT={};RK={}
 for l in RUB.split('\n'):
-  k,*v=l.split('|');k=k.split(',');RT[k[0]]=v+[' '.join(SIN.pop(q) for q in k if q in SIN)]
+  k,*v=l.split('|');k=k.split(',');RT[k[0]]=v+mas(v[0])+[' '.join([*(SIN.pop(q) for q in k if q in SIN),OTROS[v[0]][2]]).strip()]
   for q in k:RK[q]=k[0]
 assert not SIN,SIN
 CR=[]
 for l in COR.split('\n'):
   a,b=l.split('|',1);k,g=a.split('=');assert k in RK,k;CR.append((RK[k],g,b.split(';')))
-CH=[(re.compile(p,re.I),v.split('|')) for p,v in (l.rsplit('~',1) for l in CHIPS.split('\n'))]
+CH=[(re.compile(p,re.I),v.split('|')+mas(v.split('|')[0])) for p,v in (l.rsplit('~',1) for l in CHIPS.split('\n'))]
 def enlace(u):
   d=re.sub(r'^https?://(www\.)?','',u,flags=re.I).split('/')[0].lower()
   if 'wa.me' in d or 'whatsapp' in d:return 'wa'
@@ -539,7 +540,7 @@ for l in L:
   if g and g!=l[1]:o['g']=g
   c=[v for p,v in CH if p.search(n)]
   for t in OSM:
-    if PLA.get(t['name'])==n:c+=[list(v) for q,v in OS.items() if t.get(q)=='yes']
+    if PLA.get(t['name'])==n:c+=[[*v,*mas(v[0])] for q,v in OS.items() if t.get(q)=='yes']
   # lo que ya dice el rubro no se repite (Pizzeria: Pizza)
   c=[v for i,v in enumerate(c) if v not in c[:i] and (not k or sa(v[0])[:4] not in sa(RT[k][0]))]
   if c:o['c']=[idx(chi,v) for v in c]
@@ -554,7 +555,7 @@ for l in L:
   if l[6]:
     e=enlace(l[6])
     if e!='web':o['w']=e
-  if na.get('d'):o['d']=na['d']
+  if na.get('d'):o['d']=na['d']+mas(na['d'][0])
   if na.get('w'):o['wa']=na['w']
   if na.get('i'):o['i']=1
   if r['confidence']<.7:o['q']=1

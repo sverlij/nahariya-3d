@@ -2,8 +2,9 @@
 La lista no trae coordenadas. Cada punto se dedujo a mano de referencias ya presentes en el mapa:
   q=2 numero de casa conocido, esquina o lugar identificado | q=1 aproximado, puede fallar unos 100 m | q=0 sin punto, solo direccion.
 Es informacion de seguridad: ante la duda, q=0. Nunca inventar un punto.
-Columnas: numero | q | x,y en metros locales, o @x,y para llevarlo a la primera calle de la direccion | direccion | lugar es | lugar he | lugar en"""
+Columnas: numero | q | x,y en metros locales, o @x,y para llevarlo a la primera calle de la direccion | direccion | lugar es | lugar he | lugar en (ruso y frances: idiomas.py)"""
 import json,math,re,pathlib,collections,sys
+from idiomas import M as OTROS,mas
 from shapely.geometry import LineString,Point
 from shapely.ops import unary_union,nearest_points
 R=pathlib.Path(__file__).parent.parent;LON,LAT=35.0945,33.0065;KX=111320*math.cos(math.radians(LAT));KY=110900
@@ -168,7 +169,7 @@ def lat(p):
   m=re.match(r'(.*?)(?: (\d+))?$',p);k,n=m[1],m[2];return (LAT_.get(k) or EN[k])+(f' {n}' if n else ''),k
 L=[];lej=[]
 for f in T.split('\n'):
-  n,q,pos,dr,es,he,en=f.split('|');n,q=int(n),int(q);pp=dr.split(' / ');la=[lat(p) for p in pp];o={'n':n,'t':'m','a':dr.replace(' / ',' פינת '),'e':' corner '.join(x[0] for x in la),'q':q,'l':[es,he,en]}
+  n,q,pos,dr,es,he,en=f.split('|');n,q=int(n),int(q);pp=dr.split(' / ');la=[lat(p) for p in pp];o={'n':n,'t':'m','a':dr.replace(' / ',' פינת '),'e':' corner '.join(x[0] for x in la),'q':q,'l':[es,he,en,*mas(es,OTROS)]}
   assert bool(pos)==bool(q),n
   if q:
     x,y=map(float,pos.lstrip('@').split(','));k=la[0][1]

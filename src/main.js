@@ -6,22 +6,23 @@ import {crearLuz,MODOS} from './luz.js';
 import {crearSonido} from './sonido.js';
 import {crearGps} from './gps.js';
 import {crearRed} from './ruta.js';
-import {T as TX,CAT,CLAVES,nomCat} from './textos.js';
+import {T as TX,LG,CAT,CLAVES,nomCat} from './textos.js';
 const $=i=>document.getElementById(i),movil=matchMedia('(pointer:coarse)').matches,quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const guarda=(k,v)=>{try{localStorage.setItem(k,v)}catch{}},lee=k=>{try{return localStorage.getItem(k)}catch{return null}};
-let lang=TX[lee('n3d-lang')]?lee('n3d-lang'):'es',t=TX[lang];
+// idioma: el del enlace (?lang=ru), el que eligio la persona, el de su telefono, o español
+let lang=[new URLSearchParams(location.search).get('lang'),lee('n3d-lang'),...(navigator.languages||[]).map(x=>x.slice(0,2).toLowerCase().replace('iw','he')),'es'].find(k=>LG.includes(k)),t=TX[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
 const h=(tag,o={},...k)=>{const e=document.createElement(tag);for(const a in o)a in e?e[a]=o[a]:e.setAttribute(a,o[a]);e.append(...k);return e};
 const X_ICO='<svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg>';
 
 try{
 // ---- carga con progreso real
-$('lt').textContent=t.cargando;const TOT=2525000;let got=0;
+$('lt').textContent=t.cargando;const TOT=2566000;let got=0;
 const baja=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const rd=r.body.getReader(),b=[];for(;;){const{done,value}=await rd.read();if(done)break;b.push(value);got+=value.length;$('lp').value=Math.min(90,got/TOT*90)}return JSON.parse(await new Blob(b).text())};
 const [D,LR,SV,RJ,MJ,NG]=await Promise.all(['ciudad','lugares','servicios','refugios','migunyot','negocios'].map(f=>baja(`data/${f}.json`)));
 // negocios.json va en el mismo orden que lugares.json: rubro, lo que ofrece y contactos
 const LU=LR.map(([n,g0,c,x,y,tel,web,dir,fr,lat,lon,ap,en],i)=>{const nb=NG.l[i]||0,g=nb.g||g0;return{n,g,c,x,y,tel,web,dir:dir.trim(),fr,lat,lon,ap,en,nb,ru:NG.rubros[nb.r],of:(nb.c||[]).map(k=>NG.ofrece[k]),color:CAT[g],st:c.startsWith('sitio:')?SV.sitios[c.slice(6)]:null}});
 const SE=SV.servicios.map(s=>({s,g:'gobierno',lu:LU.find(l=>s.s&&l.c==='sitio:'+s.s)}));
-const tres=['es','he','en'],nom=l=>l.rf?(l.rf.t?t.mig:t.refu)+(l.rf.n?' '+l.rf.n:''):l.s?l.s.n[lang]:l.st?l.st.n[lang]:l.n?(lang!=='he'&&l.en||l.n):t.O[l.c.slice(2)]||'',lugar=l=>l.rf?(l.rf.t?l.rf.l[tres.indexOf(lang)]+', ':'')+(lang!=='he'&&l.rf.e?l.rf.e+' · ':'')+l.rf.a:l.s?[(l.lu?l.lu.st.dirL:l.s.dirL)?.[lang],l.s.p?.[lang]].filter(Boolean).join(', '):l.st?l.st.dirL[lang]:l.dir;
+const nom=l=>l.rf?(l.rf.t?t.mig:t.refu)+(l.rf.n?' '+l.rf.n:''):l.s?l.s.n[lang]:l.st?l.st.n[lang]:l.n?(lang!=='he'&&l.en||l.n):t.O[l.c.slice(2)]||'',lugar=l=>l.rf?(l.rf.t?l.rf.l[LG.indexOf(lang)]+', ':'')+(lang!=='he'&&l.rf.e?l.rf.e+' · ':'')+l.rf.a:l.s?[(l.lu?l.lu.st.dirL:l.s.dirL)?.[lang],l.s.p?.[lang]].filter(Boolean).join(', '):l.st?l.st.dirL[lang]:l.dir;
 await new Promise(r=>setTimeout(r,30));
 
 // ---- escena
@@ -73,17 +74,17 @@ $('son').onclick=()=>{SO.cambia(!SO.on);guarda('n3d-son',SO.on?'1':'0');amb()};
 const frente=l=>{const[x,y,a]=l.fr;return[x+Math.sin(a)*7+Math.cos(a)*1.5,y-Math.cos(a)*7+Math.sin(a)*1.5,a+Math.PI/2+.2]};
 
 // ---- busqueda, categorias y ficha
-const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u0591-\u05c7'"״׳]/g,'');
-LU.forEach(l=>l.idx=norm(l.st?tres.map(k=>l.st.n[k]).join(' '):l.n||l.c.startsWith('o.')&&tres.map(k=>TX[k].O[l.c.slice(2)]).join(' ')||'')+' '+norm(l.en||'')+' | '+norm(l.dir+' '+(l.rf?.n||'')+' '+(l.rf?.l||[]).join(' ')+' '+(CLAVES[l.c]||'')+' '+(l.st?tres.map(k=>l.st.n[k]).join(' '):'')+' '+tres.map(k=>nomCat(TX[k],l.g)).join(' ')+' '+(l.ru||[]).join(' ')+' '+(l.of||[]).flat().join(' ')));
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u0591-\u05c7'’"״׳]/g,'');
+LU.forEach(l=>l.idx=norm(l.st?LG.map(k=>l.st.n[k]).join(' '):l.n||l.c.startsWith('o.')&&LG.map(k=>TX[k].O[l.c.slice(2)]).join(' ')||'')+' '+norm(l.en||'')+' | '+norm(l.dir+' '+(l.rf?.n||'')+' '+(l.rf?.l||[]).join(' ')+' '+(CLAVES[l.c]||'')+' '+(l.st?LG.map(k=>l.st.n[k]).join(' '):'')+' '+LG.map(k=>nomCat(TX[k],l.g)).join(' ')+' '+(l.ru||[]).join(' ')+' '+(l.of||[]).flat().join(' ')));
 LU.forEach(l=>l.irx=norm([...(l.ru||[]),...(l.of||[]).flat()].join(' ')));
-SE.forEach(l=>l.idx=norm(tres.map(k=>l.s.n[k]).join(' '))+' | '+norm(l.s.k+' '+tres.map(k=>l.s.d[k]).join(' ')));
+SE.forEach(l=>l.idx=norm(LG.map(k=>l.s.n[k]).join(' '))+' | '+norm(l.s.k+' '+LG.map(k=>l.s.d[k]).join(' ')));
 let sombra=true,cat=null,act=null,edita=false,ed=null;
 function lista(){const q=norm($('q').value.trim()),ul=$('res');$('x').hidden=!q&&!cat;if(!q&&!cat){ul.hidden=true;return}
   const ws=q.split(/\s+/).filter(Boolean),r=[...SE,...LU].filter(l=>(!cat||l.g===cat)&&ws.every(w=>l.idx.includes(w)));if(cat==='gobierno'&&!q)return directorio();
   // vale mas una palabra que empieza asi que un pedazo del medio (pan: Panaderia antes que Ulpan)
   const en=(x,q)=>!x?0:(' '+x).includes(' '+q)?-1:x.includes(q)?-.3:0,pt=l=>(l.rf?.n&&ws.includes(l.rf.n+'')?-2e6:0)+(q&&l.idx.startsWith(q)?-1e6:0)+(q?en(l.idx.split(' | ')[0],q)*1e5+en(l.irx,q)*6e4:0)+(l.s?-5e4:l.ap?9e4:Math.hypot(l.x-K.target.x,l.y+K.target.z));r.sort((a,b)=>pt(a)-pt(b));
   ul.classList.remove('dir');ul.replaceChildren(...(r.length?r.slice(0,40).map(l=>fila(l)):[h('li',{},h('p',{textContent:t.nada}))]));ul.hidden=false}
-const tipo=l=>l.ru?l.ru[tres.indexOf(lang)]:nomCat(t,l.g);
+const tipo=l=>l.ru?l.ru[LG.indexOf(lang)]:nomCat(t,l.g);
 const fila=(l,corto,queda)=>h('li',{},h('button',{type:'button',onclick:()=>{$('res').hidden=true;$('q').blur();abrir(l,!queda)}},h('bdi',{textContent:nom(l)}),h('small',{textContent:corto===true?l.s.p?.[lang]||'':l.s?lugar(l)||t['g'+l.s.g]:[tipo(l),lugar(l)].filter(Boolean).join(', ')})));
 function directorio(){const ul=$('res'),tit=x=>h('li',{className:'t'},h('h3',{textContent:x}));ul.classList.add('dir');ul.replaceChildren(tit(t.emer),h('li',{className:'em'},...SV.emergencias.map(([n,x])=>h('a',{href:'tel:'+n},h('b',{textContent:n}),x[lang]))),h('li',{className:'rfl'},h('button',{type:'button',className:'rfb',textContent:t.refC,onclick:pideRef})),...['muni','nac','reg'].flatMap(g=>[tit(t['g'+g]),...SE.filter(l=>l.s.g===g).map(l=>fila(l))]));ul.scrollTop=0;ul.hidden=false}
 $('q').oninput=lista;$('q').onfocus=lista;$('fb').onsubmit=e=>{e.preventDefault();$('res').querySelector('button')?.click()};
@@ -123,7 +124,7 @@ function contactos(l){const n=l.nb,r=[],w=/^https?:/.test(l.web)&&l.web,[dom,usr
   if(wa||mo)r.push(dato('WhatsApp',wa?t.waSi:t.waNo,'https://wa.me/'+(wa||mo.slice(1)),1));for(const m of n.m||[])r.push(dato(t.mail,m,'mailto:'+m));
   if(w&&n.w!=='wa'&&n.w!=='fb'){const k={ig:'Instagram',yt:'YouTube',mn:t.menu,bk:t.reserva}[n.w]||t.web;r.push(dato(k,n.w==='ig'?'@'+usr:dom,w,1))}
   if(n.f||n.w==='fb')r.push(dato('Facebook',t.fbV,n.f?'https://www.facebook.com/'+n.f:w,1));return r}
-function abrir(l,vuela){if(l.edi)return listaEd(l.edi);if(l.rf)return fichaR(l,vuela);if(l.s||l.st)return fichaS(l,vuela);if(l.ap)vuela=false;vuela=volar(l,vuela);cerrar();act=l.ap?null:l;reab=l;const n=l.nb,i=tres.indexOf(lang),c=$('card'),v=h('div',{className:'cu'}),a=h('div',{className:'act'}),q=l.n+' '+l.dir+(l.nb.z||/נהריה/.test(l.n+l.dir)?'':' נהריה');
+function abrir(l,vuela){if(l.edi)return listaEd(l.edi);if(l.rf)return fichaR(l,vuela);if(l.s||l.st)return fichaS(l,vuela);if(l.ap)vuela=false;vuela=volar(l,vuela);cerrar();act=l.ap?null:l;reab=l;const n=l.nb,i=LG.indexOf(lang),c=$('card'),v=h('div',{className:'cu'}),a=h('div',{className:'act'}),q=l.n+' '+l.dir+(l.nb.z||/נהריה/.test(l.n+l.dir)?'':' נהריה');
   v.append(h('p',{className:'di',textContent:tipo(l)}));if(l.dir)v.append(h('p',{},h('bdi',{textContent:l.dir})));if(n.q)v.append(h('p',{className:'tu',textContent:t.dudoso}));
   if(n.d||l.of.length)v.append(h('h3',{textContent:t.ofrece}));if(n.d)v.append(h('p',{textContent:n.d[i]}));if(l.of.length)v.append(h('ul',{className:'of'},...l.of.map(x=>h('li',{textContent:x[i]}))));if(n.h)v.append(horario(n.h,t.horO));
   if(l.ap)a.append(enlace(busca(q),t.buscaDir,'p'));else rutas(l,a);if(l.tel)a.prepend(h('a',{href:llama(l.tel),textContent:t.llamar}));v.append(a);
@@ -151,12 +152,12 @@ const alarma=()=>h('p',{className:'al',textContent:t.refAl});
 function pideRef(){$('res').hidden=true;$('q').blur();if(yo)return midoRef('gps');cerrar();espRef=true;$('card').replaceChildren(cruz(),h('h2',{textContent:t.refC}),alarma(),h('p',{className:'tu',textContent:t.refBu}));$('card').hidden=false;prepRed().catch(()=>{});if(GP.E.on||GP.prende())pintaGps()}
 async function midoRef(de,quedo,por){const[x,y]=de==='gps'?[meta.x,meta.y]:de==='pie'?[W.E.x,W.E.y]:[K.target.x,-K.target.z],sel=quedo&&RO&&reab!==RO.q[0].l?reab:null,pidio=espRef||!!RO||de==='gps';let N;try{N=await prepRed()}catch{cerrar();return avisa(t.refMal,6000)}if(!pidio)return;
   if(de==='gps'&&W.E.on)salirCaminar();const o=N.desde(x,y),q=RF.filter(l=>!l.ap).map(l=>({l,r:N.hasta(o,l.x,l.y,l.E)})).filter(e=>e.r).sort((a,b)=>a.r.m-b.r.m);if(!q.length)return avisa(t.refMal,6000);RO={de,x,y,q,por};espRef=false;fichaR(sel||q[0].l,!quedo)}
-const largo=m=>m<995?Math.max(5,Math.round(m/(m<100?5:10))*(m<100?5:10))+(lang==='he'?' מ׳':' m'):(m/1000).toLocaleString(lang,{maximumFractionDigits:1})+(lang==='he'?' ק"מ':' km'),cuanto=m=>t.refM.replace('#1',largo(m)).replace('#2',Math.max(1,Math.ceil(m/75)));
+const largo=m=>m<995?Math.max(5,Math.round(m/(m<100?5:10))*(m<100?5:10))+t.um:(m/1000).toLocaleString(lang,{maximumFractionDigits:1})+t.uk,cuanto=m=>t.refM.replace('#1',largo(m)).replace('#2',Math.max(1,Math.ceil(m/75)));
 function fichaR(l,vuela){const r=l.rf,ro=RO,e=ro?.q.find(e=>e.l===l),pie=W.E.on;if(vuela&&pie&&ro?.de!=='pie'){salirCaminar()}cerrar();RO=ro;act=l.ap?null:l;reab=l;const c=$('card'),v=h('div',{className:'cu'}),a=h('div',{className:'act'});
   if(ro)v.append(alarma());if(e)v.append(h('p',{className:'me',textContent:cuanto(e.r.m)}));if(ro&&ro.de!=='gps')v.append(h('p',{className:'tu',textContent:ro.de==='pie'?t.refPie:t.refSin}),...(ro.por?[h('p',{textContent:t[ro.por]})]:[]));else if(ro&&meta?.r>40)v.append(h('p',{className:'tu',textContent:t.refGps.replace('#',Math.round(meta.r/10)*10)}));
-  v.append(h('p',{className:'di he'},h('bdi',{lang:'he',textContent:r.a})));if(lang!=='he'&&r.e)v.append(h('p',{className:'di',lang:'en',dir:'ltr',textContent:r.e}));if(r.t)v.append(h('p',{className:'di',textContent:r.l[tres.indexOf(lang)]}));v.append(h('p',{textContent:[nom(l),r.t?t.migD:r.s==null?'':r.s?t.refS:t.refT].filter(Boolean).join(', ')}));if(r.esc)v.append(h('p',{textContent:t.refE}));if(r.q<2)v.append(h('p',{className:'tu',textContent:t[(r.q?'refQ':'refU')+(r.t?'m':'')]}));
+  v.append(h('p',{className:'di he'},h('bdi',{lang:'he',textContent:r.a})));if(lang!=='he'&&r.e)v.append(h('p',{className:'di',lang:'en',dir:'ltr',textContent:r.e}));if(r.t)v.append(h('p',{className:'di',textContent:r.l[LG.indexOf(lang)]}));v.append(h('p',{textContent:[nom(l),r.t?t.migD:r.s==null?'':r.s?t.refS:t.refT].filter(Boolean).join(', ')}));if(r.esc)v.append(h('p',{textContent:t.refE}));if(r.q<2)v.append(h('p',{className:'tu',textContent:t[(r.q?'refQ':'refU')+(r.t?'m':'')]}));
   if(l.ap)a.append(enlace(busca(r.a+' נהריה'),t.buscaDir,'p'));else{a.append(h('a',{className:'p',href:`https://www.google.com/maps/dir/?api=1&destination=${r.la},${r.lo}&travelmode=walking`,target:'_blank',rel:'noopener',textContent:t.ruta}));if(e&&!W.E.on)a.append(h('button',{type:'button',textContent:t.irapie,onclick:()=>andaRef(l,e,ro)}))}v.append(a);
-  if(ro){const s=[];for(const x of ro.q)if(x.l!==l&&s.length<3&&![l,...s.map(y=>y.l)].some(y=>Math.hypot(y.x-x.l.x,y.y-x.l.y)<15))s.push(x);v.append(h('h3',{textContent:t.refO}),h('ul',{},...s.map(x=>h('li',{},h('button',{type:'button',onclick:()=>fichaR(x.l,true)},h('bdi',{textContent:x.l.rf.t?x.l.rf.l[tres.indexOf(lang)]:lang!=='he'&&x.l.rf.e||x.l.rf.a}),h('small',{textContent:nom(x.l)+', '+cuanto(x.r.m)}))))))}
+  if(ro){const s=[];for(const x of ro.q)if(x.l!==l&&s.length<3&&![l,...s.map(y=>y.l)].some(y=>Math.hypot(y.x-x.l.x,y.y-x.l.y)<15))s.push(x);v.append(h('h3',{textContent:t.refO}),h('ul',{},...s.map(x=>h('li',{},h('button',{type:'button',onclick:()=>fichaR(x.l,true)},h('bdi',{textContent:x.l.rf.t?x.l.rf.l[LG.indexOf(lang)]:lang!=='he'&&x.l.rf.e||x.l.rf.a}),h('small',{textContent:nom(x.l)+', '+cuanto(x.r.m)}))))))}
   const f=RF.filter(x=>x.ap).length;v.append(r.t?h('p',{className:'fu'},t.refFm+' ',enlace('https://www.nahariya.muni.il/1001/','nahariya.muni.il'),'. '+t.refF3):h('p',{className:'fu'},t.refF+' ',enlace('https://miklat.co.il/he/shelters/nahariya/','miklat.co.il'),'. '+t.refF2+' ',enlace('https://www.nahariya.muni.il/0-1698017364-/',t.L.listaOf)));if(ro)v.append(h('p',{className:'fu'},t.refN.replace('#',f)+' ',h('button',{type:'button',className:'li',textContent:t.refV,onclick:sinPunto})));
   c.classList.add('sv','rf');c.replaceChildren(cruz(),h('h2',{textContent:e&&ro.q[0].l===l?t.refC:nom(l)}),v);c.hidden=false;
   if(e)trazo(e.r.p,W.E.on);if(!vuela||l.ap)return;if(e&&!W.E.on)encuadra(e.r.p);else if(!W.E.on)ir([l.x-60,95,-l.y+110],[l.x,0,-l.y])}
@@ -193,7 +194,7 @@ function rotulos(){if(W.E.on){for(const e of glo)e.style.display='none';for(cons
 
 // ---- idioma
 const ESC='<path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M9.5 20v-6h5v6"/>';
-function idioma(){t=TX[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';$('lang').value=lang;$('q').placeholder=t.buscar;$('q').ariaLabel=t.buscar;$('x').ariaLabel=t.cerrar;for(const[i,k]of[['gps','gps'],['norte','norte'],['mas','mas'],['menos','menos'],['alt','corr']]){$(i).title=t[k];$(i).ariaLabel=t[k]}$('lang').ariaLabel='Idioma / שפה / Language';
+function idioma(){t=TX[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';$('lang').value=lang;$('q').placeholder=t.buscar;$('q').ariaLabel=t.buscar;$('x').ariaLabel=t.cerrar;for(const[i,k]of[['gps','gps'],['norte','norte'],['mas','mas'],['menos','menos'],['alt','corr']]){$(i).title=t[k];$(i).ariaLabel=t[k]}$('lang').ariaLabel='Idioma / שפה / Language / Язык / Langue';document.title=t.titulo;
   $('cred').replaceChildren(t.cred+' ',h('a',{href:'https://www.openstreetmap.org/copyright',target:'_blank',rel:'noopener',textContent:'OpenStreetMap'}),', Microsoft, Meta, ',h('a',{href:'https://overturemaps.org',target:'_blank',rel:'noopener',textContent:'Overture'}));
   $('salir').textContent=t.salir;$('pista').textContent=movil?t.pistaM:t.pista;$('palo').ariaLabel=t.caminar;$('refu').innerHTML=`<svg viewBox="0 0 24 24">${ESC}</svg>`;$('refu').title=$('refu').ariaLabel=t.refC;$('views').replaceChildren(h('button',{type:'button',id:'bref',ariaLabel:t.refC,title:t.refC,innerHTML:`<svg viewBox="0 0 24 24">${ESC}</svg>`,onclick:pideRef},t.refu),h('button',{type:'button',id:'bcam',textContent:t.caminar,onclick:()=>{const q=K.target,x=q.x,y=-q.z;caminar(...(C.calle(x,y).d<160?[x,y]:[0,-8]))}}),...Object.keys(V).map(k=>h('button',{type:'button',textContent:t[k],onclick:()=>vista(k)})));cats();amb();if(!$('res').hidden)lista();if(reab)abrir(reab)}
 $('lang').onchange=e=>{lang=e.target.value;guarda('n3d-lang',lang);idioma()};idioma();
@@ -214,4 +215,4 @@ let a=performance.now(),ac=0,nc=0,lig=false;
 const paso=n=>{const dt=Math.min(.1,(n-a)/1000);ac+=n-a;a=n;if(++nc===45){const m=ac/45;if(m>36&&m<400){const p0=Math.min(devicePixelRatio,.85);if(pr>p0){pr=Math.max(p0,pr*.8);R.setPixelRatio(pr);talla()}else if(!lig){lig=true;C.ligero();sol.shadow.mapSize.setScalar(1024);sol.shadow.map?.dispose();sol.shadow.map=null;sombra=true}}ac=nc=0}cuadro(dt)};
 window.n3d={enEd,Ray:T.Raycaster,W,L,SO,S,caminar,salirCaminar,cuadro,ir,vista,abrir,LU,C,K,cam,SE,SV,GP,RF,pideRef,guia,ro:()=>RO,yo:()=>yo&&{...yo,sigo,giro:giroYo},info:()=>R.info.render,parar:()=>R.setAnimationLoop(null)};
 cuadro(0);$('load').classList.add('off');setTimeout(()=>$('load').remove(),700);R.setAnimationLoop(paso);if(!MODOS[L.modo].noche)setTimeout(()=>C.preparaNoche(R,cam),1500);
-}catch(e){console.error(e);$('lp').remove();$('lt').textContent='No se pudo abrir el mapa 3D en este dispositivo. '+e.message}
+}catch(e){console.error(e);$('lp').remove();$('lt').textContent=t.roto+' '+e.message}
