@@ -224,5 +224,7 @@ export function crear(S,D,LU,movil){
     ambiente:(x,y)=>({mar:dLin(D.costa,x,y),canal:dLin(canalG,x,y)}),suelo:(x,y)=>hay(zA,x,y)?'arena':hay(zP,x,y)?'pasto':'',get autoCerca(){return cercaA},get bocina(){const b=bocina;bocina=false;return b},ligero(){NP=NP>>1},prueba:{AU,PE,obst,TR,get NP(){return NP}},
     elegir(e){const a=sel;sel=e;if(a&&(!e||a.c!==e.c))armar(a.c);if(e)armar(e.c)},
     altura(e,f){e.f=f;e.src=2;armar(e.c)},
-    tocar(ray){const m=[];for(const c of cel.values())if(c.mesh)m.push(...c.mesh);const h=ray.intersectObjects(m,false)[0];return h&&h.object.userData.r[h.faceIndex]},
+    tocar(ray){const m=[];for(const c of cel.values())if(c.mesh)m.push(...c.mesh);const h=ray.intersectObjects(m,false)[0];return h&&{e:h.object.userData.r[h.faceIndex],x:h.point.x,y:-h.point.z,z:h.point.y,pared:h.face.normal.y<.5,d:h.distance}},
+    // edificio que contiene el punto, o el mas cercano a menos de m metros
+    edificioEn(x,y,m){let b=null,d=m;for(const e of ED){e.ra??=Math.max(...e.p.map(q=>Math.hypot(q.x-e.cx,q.y-e.cy)));if(Math.hypot(e.cx-x,e.cy-y)>e.ra+d)continue;if(enP(e.p,x,y))return e;for(let i=0,j=e.p.length-1;i<e.p.length;j=i++){const a=e.p[i],c=e.p[j],s=segD(x,y,a.x,a.y,c.x,c.y);if(s<d){d=s;b=e}}}return b},
     techo(x,y){let b=0;for(const e of cel.get(ck(x,y))?.ed||[])if(Math.hypot(e.cx-x,e.cy-y)<25)b=Math.max(b,e.f*H);return b}}}

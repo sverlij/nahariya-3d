@@ -58,3 +58,4 @@ header>*{pointer-events:auto}
 @media(max-height:470px){#ctl{grid-template-columns:auto auto}}
 @media(min-width:900px){#cats{width:calc(100vw - 24px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#card .of{display:flex;flex-wrap:wrap;gap:6px}#card .of li{background:#e3f1ec;color:#0c5135;border-radius:8px;padding:5px 11px;font-size:15px;font-weight:500}#card .fu+.fu{margin-top:6px}@media(max-width:619px){#card.ng .cu{max-height:min(45vh,460px)}}
