@@ -1,0 +1,21 @@
+# Nahariya en 3D
+
+Maqueta 3D navegable de Nahariya. Proyecto independiente del Portal de Nahariya (mapa isométrico).
+Sitio estático: sin compilación ni servidor propio. Necesita servirse por HTTP (no abre con doble clic).
+
+    python -m http.server 8000     # y abrir http://localhost:8000
+
+- `index.html`, `src/` : la página. `ciudad.js` construye la maqueta, `main.js` cámara, buscador y fichas, `caminar.js` el modo a pie, `gente.js` las personas, `luz.js` el día, atardecer y noche, `sonido.js` pasos y ambiente (generados, sin archivos), `texturas.js` los materiales, `textos.js` idiomas (es, he, en).
+- `data/ciudad.json`, `data/lugares.json` : generados, no editar a mano.
+- `data/servicios.json` : directorio municipal y de gobierno en tres idiomas (20 servicios, sus edificios y emergencias). Se edita a mano. Fuente: NANA News, nana.org.il/government-municipal-services, verificado por ellos el 31-07-2026. Al cambiar un edificio (`sitios`) hay que correr `preparar.py`; los textos, teléfonos y horarios se toman directo.
+- `data/alturas.json` : pisos corregidos a mano `{id: pisos}`. Pegar aquí lo que entrega el botón "Copiar correcciones".
+- `data/arreglos.json` : corregir la categoría de un lugar u ocultarlo.
+- `herramientas/descargar.py` baja los datos a `fuentes/` (Overture y OpenStreetMap por Overpass); `herramientas/preparar.py` genera `data/` (requieren pyarrow, geopandas); `herramientas/direcciones.py` corrige fichas mal ubicadas usando su dirección.
+
+## Qué es real y qué es estimado
+- Real: contornos de edificios, calles y su sentido, costa, canal, vías, cruces, semáforos, paradas, negocios (Overture Maps 2026-12-16: OpenStreetMap, Microsoft, Meta). Escuelas, baños, agua, estacionamientos, plazas y miradores: OpenStreetMap, diciembre 2026.
+- Pendiente: refugios públicos. La lista oficial está en el sitio municipal, que no responde a conexiones desde fuera; no se inventan.
+- Sin punto exacto: unas 30 fichas que la fuente dejó en el centro genérico (campo 12 = 1); no llevan globo y su botón busca la dirección.
+- Estimado: casi todas las alturas, fachadas, balcones, puertas, techos, alumbrado, bancas, autos, tren y peatones (no hay árboles, a pedido); el lugar exacto de cada vidriera en su fachada.
+
+Licencias: edificios y calles bajo ODbL; hay que mantener visible el crédito a OpenStreetMap y Overture.

@@ -1,0 +1,138 @@
+import * as T from 'three';
+import {MapControls} from 'three/addons/controls/MapControls.js';
+import {crear} from './ciudad.js';
+import {crearCaminata} from './caminar.js';
+import {crearLuz,MODOS} from './luz.js';
+import {crearSonido} from './sonido.js';
+import {T as TX,CAT,CLAVES,nomCat} from './textos.js';
+const $=i=>document.getElementById(i),movil=matchMedia('(pointer:coarse)').matches,quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const guarda=(k,v)=>{try{localStorage.setItem(k,v)}catch{}},lee=k=>{try{return localStorage.getItem(k)}catch{return null}};
+let lang=TX[lee('n3d-lang')]?lee('n3d-lang'):'es',t=TX[lang];
+const h=(tag,o={},...k)=>{const e=document.createElement(tag);for(const a in o)a in e?e[a]=o[a]:e.setAttribute(a,o[a]);e.append(...k);return e};
+const X_ICO='<svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg>';
+
+try{
+// ---- carga con progreso real
+$('lt').textContent=t.cargando;const TOT=2418000;let got=0;
+const baja=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const rd=r.body.getReader(),b=[];for(;;){const{done,value}=await rd.read();if(done)break;b.push(value);got+=value.length;$('lp').value=Math.min(90,got/TOT*90)}return JSON.parse(await new Blob(b).text())};
+const [D,LR,SV]=await Promise.all([baja('data/ciudad.json'),baja('data/lugares.json'),baja('data/servicios.json')]);
+const LU=LR.map(([n,g,c,x,y,tel,web,dir,fr,lat,lon,ap,en])=>({n,g,c,x,y,tel,web,dir,fr,lat,lon,ap,en,color:CAT[g],st:c.startsWith('sitio:')?SV.sitios[c.slice(6)]:null}));
+const SE=SV.servicios.map(s=>({s,g:'gobierno',lu:LU.find(l=>s.s&&l.c==='sitio:'+s.s)}));
+const nom=l=>l.s?l.s.n[lang]:l.st?l.st.n[lang]:l.n?(lang!=='he'&&l.en||l.n):t.O[l.c.slice(2)]||'',lugar=l=>l.s?[(l.lu?l.lu.st.dirL:l.s.dirL)?.[lang],l.s.p?.[lang]].filter(Boolean).join(', '):l.st?l.st.dirL[lang]:l.dir;
+await new Promise(r=>setTimeout(r,30));
+
+// ---- escena
+const R=new T.WebGLRenderer({canvas:$('gl'),antialias:true});let pr=Math.min(devicePixelRatio,movil?1.6:2);R.setPixelRatio(pr);
+R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.toneMapping=T.ACESFilmicToneMapping;
+const S=new T.Scene(),cam=new T.PerspectiveCamera(40,1,3,16000);
+const C=crear(S,D,LU,movil);$('lp').value=97;const L=crearLuz(S,R,cam,movil,C),sol=L.sol,dir=L.dir;L.poner(MODOS[lee('n3d-luz')]?lee('n3d-luz'):'dia',true);
+
+// ---- correcciones guardadas en este dispositivo
+let fix={};try{fix=JSON.parse(lee('n3d-alturas')||'{}')}catch{}
+const porId=new Map(C.ED.map(e=>[e.id,e]));for(const k in fix)porId.has(k)&&C.altura(porId.get(k),fix[k]);
+
+// ---- camara
+const K=new MapControls(cam,R.domElement);Object.assign(K,{maxPolarAngle:1.47,minDistance:28,maxDistance:4200,enableDamping:true,dampingFactor:.09,zoomToCursor:true});
+const V={bulevar:[[-190,120,215],[60,0,-6]],estacion:[[250,150,330],[395,0,150]],muelle:[[-1010,170,130],[-470,0,20]],playa:[[-900,130,560],[-520,0,330]],ciudad:[[-1650,1250,1500],[60,0,0]]};
+const vert=()=>innerWidth<innerHeight;let viaje=null;
+function ir(p,q,ms=1500){p=new T.Vector3(...p);q=new T.Vector3(...q);if(vert())p=q.clone().add(p.sub(q).multiplyScalar(1.35));if(quieto||!ms){cam.position.copy(p);K.target.copy(q);K.update();viaje=null}else viaje={a:cam.position.clone(),b:K.target.clone(),p,q,t:0,ms}}
+const vista=(n,ms)=>{if(W.E.on)salirCaminar();cerrar();ir(...V[n],ms)};
+R.domElement.addEventListener('pointerdown',()=>viaje=null);R.domElement.addEventListener('wheel',()=>viaje=null,{passive:true});
+$('norte').onclick=()=>{const d=cam.position.distanceTo(K.target),y=cam.position.y-K.target.y,r=Math.sqrt(Math.max(1,d*d-y*y)),q=K.target;viaje={a:cam.position.clone(),b:q.clone(),p:new T.Vector3(q.x,cam.position.y,q.z+r),q:q.clone(),t:0,ms:700}};
+const zoom=f=>{const q=K.target;viaje={a:cam.position.clone(),b:q.clone(),p:q.clone().add(cam.position.clone().sub(q).multiplyScalar(f)).clampLength(0,9000),q:q.clone(),t:0,ms:350}};$('mas').onclick=()=>zoom(.6);$('menos').onclick=()=>zoom(1.6);
+
+// ---- caminar
+const SO=crearSonido();if(lee('n3d-son')==='0')SO.cambia(false);const W=crearCaminata(cam,C,R.domElement,$('palo'),$('perilla'),quieto,SO.pisa);
+function caminar(x,y,g){cerrar();viaje=null;edita=false;$('alt').classList.remove('on');K.enabled=false;document.body.classList.add('pie');$('res').hidden=true;$('q').blur();W.entrar(x,y,g);SO.entra();talla();sombra=true;$('pista').hidden=false;clearTimeout(tp);tp=setTimeout(()=>$('pista').hidden=true,6000)}let tp;
+function salirCaminar(){if(!W.E.on)return;const{x,y,g}=W.E;W.salir();SO.sale();$('rot').hidden=true;$('rot').textContent='';document.body.classList.remove('pie');$('pista').hidden=true;K.enabled=true;cerrar();talla();ir([x-Math.cos(g)*110,90,-y+Math.sin(g)*110],[x,0,-y],900);sombra=true}
+$('salir').onclick=salirCaminar;addEventListener('keydown',e=>e.code==='Escape'&&salirCaminar());
+// ---- luz y sonido
+const ICO={dia:'<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',atardecer:'<path d="M3 17h18M6 21h12M7 17a5 5 0 0 1 10 0M12 4v4.5M4.6 9.6l2 1.6M19.4 9.6l-2 1.6"/>',noche:'<path d="M19.5 14.2A8 8 0 1 1 9.8 4.5a6.3 6.3 0 0 0 9.7 9.7z"/>'},SI='<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/>';
+function amb(){const k=L.modo,b=$('luz'),s=$('son');b.innerHTML=`<svg viewBox="0 0 24 24">${ICO[k]}</svg>`;b.title=b.ariaLabel=t.luz+': '+t[k];s.innerHTML=`<svg viewBox="0 0 24 24">${SI}${SO.on?'<path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/>':'<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg>`;s.title=s.ariaLabel=SO.on?t.sonNo:t.sonSi}
+$('luz').onclick=()=>{const m=Object.keys(MODOS),k=m[(m.indexOf(L.modo)+1)%m.length];L.poner(k,quieto);sombra=true;guarda('n3d-luz',k);amb();$('aviso').textContent=t[k];$('aviso').hidden=false;clearTimeout(ta);ta=setTimeout(()=>$('aviso').hidden=true,1600)};let ta;
+$('son').onclick=()=>{SO.cambia(!SO.on);guarda('n3d-son',SO.on?'1':'0');amb()};
+const frente=l=>{const[x,y,a]=l.fr;return[x+Math.sin(a)*7+Math.cos(a)*1.5,y-Math.cos(a)*7+Math.sin(a)*1.5,a+Math.PI/2+.2]};
+
+// ---- busqueda, categorias y ficha
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u0591-\u05c7'"״׳]/g,'');
+const tres=['es','he','en'];LU.forEach(l=>l.idx=norm(l.st?tres.map(k=>l.st.n[k]).join(' '):l.n||l.c.startsWith('o.')&&tres.map(k=>TX[k].O[l.c.slice(2)]).join(' ')||'')+' '+norm(l.en||'')+' | '+norm(l.dir+' '+(CLAVES[l.c]||'')+' '+(l.st?tres.map(k=>l.st.n[k]).join(' '):'')+' '+tres.map(k=>nomCat(TX[k],l.g)).join(' ')));
+SE.forEach(l=>l.idx=norm(tres.map(k=>l.s.n[k]).join(' '))+' | '+norm(l.s.k+' '+tres.map(k=>l.s.d[k]).join(' ')));
+let sombra=true,cat=null,act=null,edita=false,ed=null;
+function lista(){const q=norm($('q').value.trim()),ul=$('res');$('x').hidden=!q&&!cat;if(!q&&!cat){ul.hidden=true;return}
+  const ws=q.split(/\s+/).filter(Boolean),r=[...SE,...LU].filter(l=>(!cat||l.g===cat)&&ws.every(w=>l.idx.includes(w)));if(cat==='gobierno'&&!q)return directorio();
+  const pt=l=>(q&&l.idx.startsWith(q)?-1e6:0)+(q&&l.idx.split(' | ')[0].includes(q)?-1e5:0)+(l.s?-5e4:l.ap?9e4:Math.hypot(l.x-K.target.x,l.y+K.target.z));r.sort((a,b)=>pt(a)-pt(b));
+  ul.classList.remove('dir');ul.replaceChildren(...(r.length?r.slice(0,40).map(l=>fila(l)):[h('li',{},h('p',{textContent:t.nada}))]));ul.hidden=false}
+const fila=(l,corto)=>h('li',{},h('button',{type:'button',onclick:()=>{$('res').hidden=true;$('q').blur();abrir(l,true)}},h('bdi',{textContent:nom(l)}),h('small',{textContent:corto===true?l.s.p?.[lang]||'':l.s?lugar(l)||t['g'+l.s.g]:[nomCat(t,l.g),lugar(l)].filter(Boolean).join(', ')})));
+function directorio(){const ul=$('res'),tit=x=>h('li',{className:'t'},h('h3',{textContent:x}));ul.classList.add('dir');ul.replaceChildren(tit(t.emer),h('li',{className:'em'},...SV.emergencias.map(([n,x])=>h('a',{href:'tel:'+n},h('b',{textContent:n}),x[lang]))),...['muni','nac','reg'].flatMap(g=>[tit(t['g'+g]),...SE.filter(l=>l.s.g===g).map(l=>fila(l))]));ul.scrollTop=0;ul.hidden=false}
+$('q').oninput=lista;$('q').onfocus=lista;$('fb').onsubmit=e=>{e.preventDefault();$('res').querySelector('button')?.click()};
+$('x').onclick=()=>{$('q').value='';cat=null;cats();lista()};
+function cats(){$('cats').replaceChildren(...Object.keys(CAT).map(k=>{const b=h('button',{type:'button',textContent:nomCat(t,k),onclick:()=>{cat=cat===k?null:k;cats();lista();cerrar();if(cat&&cat!=='gobierno')$('res').hidden=true}});b.style.setProperty('--c',CAT[k]);b.setAttribute('aria-pressed',cat===k);return b}))}
+const cruz=()=>h('button',{className:'x',type:'button',ariaLabel:t.cerrar,innerHTML:X_ICO,onclick:cerrar});
+function cerrar(){$('card').hidden=true;$('card').classList.remove('sv');act=null;reab=null;if(ed){ed=null;C.elegir(null);sombra=true}}
+// horario de Israel: 0 domingo a 6 sabado
+const ahora=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jerusalem',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return[['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday),p.hour+':'+p.minute]};
+const dias=d=>d.length>2&&d.every((x,i)=>!i||x===d[i-1]+1)?t.dias[d[0]]+' '+t.a+' '+t.dias[d.at(-1)]:d.map(x=>t.dias[x]).join(', ');
+function horario(hs,tit){const[d,m]=ahora(),y=hs.find(([D,a,b])=>D.includes(d)&&a<=m&&m<b);return h('div',{className:'ho'},h('b',{textContent:tit}),h('span',{className:y?'si':'no',textContent:y?t.abierto+' '+t.cierra+' '+y[2]:t.cerrado}),...hs.map(([D,a,b])=>h('p',{},dias(D)+' ',h('bdi',{dir:'ltr',textContent:a+'–'+b}))))}
+const enlace=(u,x,p)=>h('a',{href:u,target:'_blank',rel:'noopener',textContent:x,className:p||''}),fono=([k,n,q])=>h('a',{className:'fo',href:'tel:'+n.replace(/[^\d*]/g,'')},h('span',{textContent:t.L[k]+(q?' · '+q:'')}),h('bdi',{dir:'ltr',textContent:n}));
+function volar(l,vuela){if(vuela&&W.E.on&&l.fr){caminar(...frente(l));vuela=false}else if(vuela&&W.E.on)salirCaminar();return vuela}
+function acercar(l){const f=l.fr,x=f?f[0]:l.x,z=-(f?f[1]:l.y);let dx=-.5,dz=.85;if(f){dx=Math.sin(f[2]);dz=Math.cos(f[2])}const n=Math.hypot(dx,dz);ir([x+dx/n*62-dz/n*22,46,z+dz/n*62+dx/n*22],[x,4,z])}
+const busca=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+function rutas(l,a){a.append(h('a',{className:'p',href:`https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lon}`,target:'_blank',rel:'noopener',textContent:t.ruta}),h('a',{href:`https://waze.com/ul?ll=${l.lat},${l.lon}&navigate=yes`,target:'_blank',rel:'noopener',textContent:'Waze'}));if(l.fr&&!W.E.on)a.append(h('button',{type:'button',textContent:t.irapie,onclick:()=>caminar(...frente(l))}))}
+const pie=()=>h('p',{className:'fu'},t.fuente+' ',enlace(SV.fuente.url,SV.fuente.nombre),', '+t.verif);
+// ficha de un servicio, o del edificio con todos sus servicios
+function fichaS(l,vuela){const s=l.s||l.st,lu=l.s?l.lu:l,de=SE.filter(e=>!l.s&&e.lu===l);if(!l.s&&de.length===1)return fichaS(de[0],vuela);if(lu)vuela=volar(lu,vuela);cerrar();act=lu||null;reab=l;
+  const c=$('card'),a=h('div',{className:'act'}),v=h('div',{className:'cu'}),dir=lugar(l);if(s.wa)a.append(enlace('https://wa.me/'+s.wa,'WhatsApp','p'));if(lu)rutas(lu,a);else if(s.dirB)a.append(enlace(busca(s.dirB),t.buscaDir,'p'));
+  if(s.d)v.append(h('p',{textContent:s.d[lang]}));if(dir)v.append(h('p',{className:'di',textContent:(l.s&&l.s.s&&l.s.g==='muni'&&l.s.s==='muni'?lu.st.n[lang]+', ':'')+dir}));if(lu?.st.aprox)v.append(h('p',{textContent:t.aprox}));
+  if(s.h24)v.append(h('div',{className:'ho'},h('span',{className:'si',textContent:t.siempre})));if(s.turno)v.append(h('p',{className:'tu',textContent:t.turno}));if(s.h)v.append(horario(s.h,t.atiende));if(s.ht)v.append(horario(s.ht,t.atiendeT));if(s.h||s.ht)v.append(h('p',{textContent:t.feriado}));
+  if(s.nota)v.append(h('p',{textContent:s.nota[lang]}));v.append(a);if(s.tel)v.append(h('h3',{textContent:t.tel}),...s.tel.map(fono));if(s.fax)v.append(h('p',{},t.fax+' ',h('bdi',{dir:'ltr',textContent:s.fax})));
+  if(s.mail)v.append(h('h3',{textContent:t.mail}),...s.mail.map(m=>h('a',{className:'fo',href:'mailto:'+m},h('bdi',{dir:'ltr',textContent:m}))));if(s.web?.length)v.append(h('div',{className:'act'},...s.web.map(([k,u])=>enlace(u,t.L[k]))));
+  if(de.length)v.append(h('h3',{textContent:t.depto}),h('ul',{},...de.map(e=>fila(e,true))));if(s.src!=='muni')v.append(pie());c.classList.add('sv');c.replaceChildren(cruz(),h('h2',{textContent:nom(l)}),v);c.hidden=false;if(vuela&&lu)acercar(lu)}
+let reab=null;
+function abrir(l,vuela){if(l.s||l.st)return fichaS(l,vuela);if(l.ap)vuela=false;vuela=volar(l,vuela);cerrar();act=l.ap?null:l;reab=l;const c=$('card'),a=h('div',{className:'act'});
+  if(l.ap)a.append(enlace(busca(l.n+' '+l.dir+' נהריה'),t.buscaDir,'p'));else rutas(l,a);
+  if(l.tel)a.append(h('a',{href:'tel:'+l.tel,dir:'ltr',textContent:l.tel.replace(/^\+972/,'0')}));if(/^https?:/.test(l.web))a.append(h('a',{href:l.web,target:'_blank',rel:'noopener',textContent:t.web}));
+  c.replaceChildren(cruz(),h('h2',{},h('bdi',{textContent:nom(l)})),h('p',{textContent:nomCat(t,l.g)+(l.dir?', '+l.dir:'')}),a,h('p',{textContent:l.ap?t.notaU:l.c==='o.parking'?t.notaP:l.c.startsWith('o.')?t.notaO:t.nota}));c.hidden=false;if(vuela)acercar(l)}
+function edificio(e){cerrar();ed=e;C.elegir(e);sombra=true;const c=$('card'),o=h('output',{textContent:e.f}),p=h('p',{textContent:[t.est,t.real,t.mano][e.src]});
+  const pon=d=>{const f=Math.max(1,Math.min(45,e.f+d));if(f===e.f)return;C.altura(e,f);fix[e.id]=f;guarda('n3d-alturas',JSON.stringify(fix));o.textContent=f;p.textContent=t.mano;sombra=true;cop.hidden=false};
+  const cop=h('button',{type:'button',textContent:t.copiar,hidden:!Object.keys(fix).length,onclick:async()=>{const s=JSON.stringify(fix);try{await navigator.clipboard.writeText(s);cop.textContent=t.copiado}catch{c.append(h('p',{textContent:t.copiaMal}),h('textarea',{value:s,readOnly:true,style:'width:100%;font-size:16px'}))}}});
+  c.replaceChildren(cruz(),h('h2',{textContent:t.piso0}),h('div',{className:'num'},h('button',{type:'button',textContent:'−',ariaLabel:'-1',onclick:()=>pon(-1)}),o,h('button',{type:'button',textContent:'+',ariaLabel:'+1',onclick:()=>pon(1)})),p,h('div',{className:'act'},cop));c.hidden=false}
+$('alt').onclick=()=>{edita=!edita;$('alt').classList.toggle('on',edita);$('alt').setAttribute('aria-pressed',edita);cerrar();if(edita){$('card').replaceChildren(cruz(),h('h2',{textContent:t.corr}),h('p',{textContent:t.corrAyuda}));$('card').hidden=false}};
+let ab=null;R.domElement.addEventListener('pointerdown',e=>{ab=[e.clientX,e.clientY];$('res').hidden=true;$('q').blur()});
+R.domElement.addEventListener('pointerup',e=>{if(!ab||Math.hypot(e.clientX-ab[0],e.clientY-ab[1])>7)return;const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam);if(W.E.on){const q=ray.intersectObjects(C.LC.children,false)[0];return q?abrir(q.object.userData.l):cerrar()}if(!edita)return cerrar();const b=C.tocar(ray);b?edificio(b):cerrar()});
+
+// ---- carteles de calle y globos de lugares
+const mkP=(n,p,tag)=>[...Array(n)].map(()=>p.appendChild(document.createElement(tag)));
+const cal=mkP(movil?8:14,$('etq'),'b'),glo=mkP(movil?8:16,$('pins'),'button').map(b=>(b.type='button',b.append(h('span',{dir:'auto'})),b));
+const NC=D.nombres.map(([n,e,x,y])=>({n,e,v:new T.Vector3(x,2,-y)}));LU.forEach(l=>{l.v=new T.Vector3(l.fr?l.fr[0]:l.x,l.fr?6:C.techo(l.x,l.y)+6,-(l.fr?l.fr[1]:l.y))});
+const v3=new T.Vector3(),pan=v=>{v3.copy(v).project(cam);return v3.z<1&&[(v3.x+1)/2*innerWidth,(1-v3.y)/2*innerHeight]};
+function rotulos(){if(W.E.on){for(const e of glo)e.style.display='none';for(const e of cal)e.style.display='none';const n=W.E.via?.n,x=n&&W.E.via.d<30?(lang==='he'?n[0]:n[1]||n[0]):'';if($('rot').textContent!==x)$('rot').textContent=x;$('rot').hidden=!x;return}const D0=cam.position.distanceTo(K.target),oc=[],lib=(x,y,w,a)=>{if(oc.some(o=>Math.abs(o[0]-x)<(o[2]+w)/2&&Math.abs(o[1]-y)<(o[3]+a)/2))return false;oc.push([x,y,w,a]);return true};
+  const arr=innerWidth<620?152:150,ok=p=>p&&p[0]>50&&p[0]<innerWidth-(p[1]>innerHeight-324?150:70)&&p[1]>arr&&p[1]<innerHeight-74;let i=0;
+  const cand=[];if(act)cand.push([-1,act]);if(!edita&&(D0<620||cat||act))for(const l of LU)if(l!==act&&!l.ap&&(cat?l.g===cat:l.g!=='util')){const d=cam.position.distanceTo(l.v)*(l.st?.6:1);if(d<(cat?4000:Math.min(700,D0*1.6+60)))cand.push([d,l])}
+  cand.sort((a,b)=>a[0]-b[0]);for(const[,l]of cand){if(i>=glo.length)break;const p=pan(l.v);if(!ok(p)&&l!==act||!p)continue;const nl=nom(l),w=Math.min(170,44+nl.length*7);if(!lib(p[0],p[1]-28,w+36,74)&&l!==act)continue;const b=glo[i++];if(b.l!==l||b.g!==lang){b.l=l;b.g=lang;b.firstChild.textContent=nl;b.style.setProperty('--c',l.color);b.onclick=()=>abrir(l,true)}b.className=l===act?'on':'';b.style.transform=`translate(-50%,-100%) translate(${p[0]}px,${p[1]-12}px)`;b.style.display=''}
+  for(;i<glo.length;i++)glo[i].style.display='none';
+  i=0;if(D0<2000){const s=NC.map(c=>[cam.position.distanceTo(c.v),c]).filter(c=>c[0]<Math.max(420,D0*1.7)).sort((a,b)=>a[0]-b[0]);const ya=new Set;for(const[,c]of s){if(i>=cal.length)break;const x=lang==='he'?c.n:c.e||c.n;if(ya.has(x))continue;const p=pan(c.v);if(!ok(p)||!lib(p[0],p[1],30+x.length*8,30))continue;ya.add(x);const e=cal[i++];if(e.textContent!==x)e.textContent=x;e.style.transform=`translate(-50%,-50%) translate(${p[0]}px,${p[1]}px)`;e.style.display=''}}
+  for(;i<cal.length;i++)cal[i].style.display='none'}
+
+// ---- idioma
+function idioma(){t=TX[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';$('lang').value=lang;$('q').placeholder=t.buscar;$('q').ariaLabel=t.buscar;$('x').ariaLabel=t.cerrar;for(const[i,k]of[['norte','norte'],['mas','mas'],['menos','menos'],['alt','corr']]){$(i).title=t[k];$(i).ariaLabel=t[k]}$('lang').ariaLabel='Idioma / שפה / Language';
+  $('cred').replaceChildren(t.cred+' ',h('a',{href:'https://www.openstreetmap.org/copyright',target:'_blank',rel:'noopener',textContent:'OpenStreetMap'}),', Microsoft, Meta, ',h('a',{href:'https://overturemaps.org',target:'_blank',rel:'noopener',textContent:'Overture'}));
+  $('salir').textContent=t.salir;$('pista').textContent=movil?t.pistaM:t.pista;$('palo').ariaLabel=t.caminar;$('views').replaceChildren(h('button',{type:'button',id:'bcam',textContent:t.caminar,onclick:()=>{const q=K.target,x=q.x,y=-q.z;caminar(...(C.calle(x,y).d<160?[x,y]:[0,-8]))}}),...Object.keys(V).map(k=>h('button',{type:'button',textContent:t[k],onclick:()=>vista(k)})));cats();amb();if(!$('res').hidden)lista();if(reab)abrir(reab)}
+$('lang').onchange=e=>{lang=e.target.value;guarda('n3d-lang',lang);idioma()};idioma();
+
+// ---- bucle
+const talla=()=>{R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};addEventListener('resize',talla);talla();
+let ult=new T.Vector3(1e9),uext=0,fr=0;
+let am={mar:1e3,canal:1e3};
+function cuadro(dt){
+  if(viaje){viaje.t=Math.min(1,viaje.t+dt*1000/viaje.ms);const e=viaje.t<.5?4*viaje.t**3:1-(-2*viaje.t+2)**3/2;cam.position.lerpVectors(viaje.a,viaje.p,e);K.target.lerpVectors(viaje.b,viaje.q,e);if(viaje.t===1)viaje=null}
+  if(W.E.on){W.paso(dt);K.target.set(W.E.x,0,-W.E.y)}else{K.target.x=Math.max(-1600,Math.min(1900,K.target.x));K.target.z=Math.max(-2600,Math.min(2400,K.target.z));K.target.y*=viaje?1:.98;K.update()}
+  const d=cam.position.distanceTo(K.target);if(W.E.on){S.fog.near=90;S.fog.far=1500;cam.near=.2}else{S.fog.near=700+d*1.1;S.fog.far=5200+d*1.6;cam.near=Math.max(2,d/90)}cam.updateProjectionMatrix();
+  C.mar.normalScale.setScalar(.35*Math.min(1,350/d));C.detalle(cam.position,movil?.75:1.2);if(!quieto||fr<2)C.mover(quieto?0:dt,K.target,W.E.on||cam.position.y<230,W.E.on);if(L.paso(dt,quieto)&&fr%3===0)sombra=true;if(W.E.on){if(fr%12===0)am=C.ambiente(W.E.x,W.E.y);SO.ambiente({...am,auto:C.autoCerca,via:W.E.via?.d<18?W.E.via.w:0,noche:MODOS[L.modo].noche});if(C.bocina)SO.bocina()}if(W.E.on||fr%8===0)C.carteles(K.target,W.E.on||cam.position.y<120?(movil?16:30):0);
+  const ext=Math.min(2600,W.E.on?(dir.y<.4?115:75):Math.max(170,d*1.15));if(sombra||(W.E.on&&fr%(movil?3:2)===0)||ult.distanceTo(K.target)>ext*.12||Math.abs(uext-ext)>ext*.12){const c=sol.shadow.camera;c.left=c.bottom=-ext;c.right=c.top=ext;c.near=10;c.far=6000;c.updateProjectionMatrix();sol.target.position.copy(K.target);sol.position.copy(K.target).addScaledVector(dir,3000);R.shadowMap.needsUpdate=true;ult.copy(K.target);uext=ext;sombra=false}
+  R.render(S,cam);rotulos();$('norte').firstElementChild.style.transform=`rotate(${Math.atan2(cam.position.x-K.target.x,cam.position.z-K.target.z)}rad)`;fr++}
+const ini=location.hash.slice(1);vista(V[ini]?ini:'bulevar',0);addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(V[k])vista(k)});
+let a=performance.now(),ac=0,nc=0,lig=false;
+const paso=n=>{const dt=Math.min(.1,(n-a)/1000);ac+=n-a;a=n;if(++nc===45){const m=ac/45;if(m>36&&m<400){const p0=Math.min(devicePixelRatio,.85);if(pr>p0){pr=Math.max(p0,pr*.8);R.setPixelRatio(pr);talla()}else if(!lig){lig=true;C.ligero();sol.shadow.mapSize.setScalar(1024);sol.shadow.map?.dispose();sol.shadow.map=null;sombra=true}}ac=nc=0}cuadro(dt)};
+window.n3d={W,L,SO,S,caminar,salirCaminar,cuadro,ir,vista,abrir,LU,C,K,cam,SE,SV,info:()=>R.info.render,parar:()=>R.setAnimationLoop(null)};
+cuadro(0);$('load').classList.add('off');setTimeout(()=>$('load').remove(),700);R.setAnimationLoop(paso);if(!MODOS[L.modo].noche)setTimeout(()=>C.preparaNoche(R,cam),1500);
+}catch(e){console.error(e);$('lp').remove();$('lt').textContent='No se pudo abrir el mapa 3D en este dispositivo. '+e.message}

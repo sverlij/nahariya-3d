@@ -1,0 +1,10 @@
+{
+  "_nota": "Arreglos a mano de lugares: nombre exacto -> categoria (comer, compras, salud, belleza, dormir, paseo, ciudad, servicios) o null para ocultarlo. La municipalidad y Bituaj Leumi estan ocultos porque salen de servicios.json",
+  "סטימצקי": "compras",
+  "נהריה": null,
+  "Nahriya": null,
+  "Nahariya": null,
+  "Nahariyya": null,
+  "עיריית נהריה": null,
+  "ביטוח לאומי נהריה": null
+}

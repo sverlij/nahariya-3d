@@ -1,0 +1,35 @@
+// Texturas dibujadas en el momento: no se descarga ninguna imagen
+import * as T from 'three';
+export const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+const lienzo=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
+const tex=(c,srgb=true)=>{const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
+export const moteado=(base,manchas,n=5000,lado=512,grano=2)=>{const[c,x]=lienzo(lado,lado),r=rng(11);x.fillStyle=base;x.fillRect(0,0,lado,lado);
+  for(const[col,k,R]of manchas)for(let i=0;i<k;i++){const X=r()*lado,Y=r()*lado,q=R*(.4+r());for(const dx of[-lado,0,lado])for(const dy of[-lado,0,lado]){if(X+dx+q<0||X+dx-q>lado||Y+dy+q<0||Y+dy-q>lado)continue;const g=x.createRadialGradient(X+dx,Y+dy,0,X+dx,Y+dy,q);g.addColorStop(0,col);g.addColorStop(1,col.replace(/[\d.]+\)$/,'0)'));x.fillStyle=g;x.fillRect(X+dx-q,Y+dy-q,q*2,q*2)}}
+  for(let i=0;i<n;i++){x.fillStyle=r()<.5?'rgba(0,0,0,.09)':'rgba(255,255,255,.09)';x.fillRect(r()*lado,r()*lado,grano,grano)}return tex(c)};
+export const asfalto=()=>moteado('#696c70',[['rgba(40,42,46,.22)',16,90],['rgba(150,150,146,.16)',14,80]],22000);
+export const cesped=()=>moteado('#7f9a55',[['rgba(110,140,60,.4)',26,70],['rgba(170,165,95,.3)',20,60]],20000);
+export const tierra=()=>moteado('#c2b492',[['rgba(140,146,92,.42)',22,95],['rgba(214,200,166,.5)',18,80],['rgba(150,132,100,.25)',14,60]],16000);
+export const arena=()=>moteado('#ecd9ab',[['rgba(214,190,140,.4)',24,70]],16000);
+export function baldosa(){const[c,x]=lienzo(512,512),r=rng(4);for(let j=0;j<8;j++)for(let i=0;i<4;i++){const v=206+r()*18|0;x.fillStyle=`rgb(${v},${v-8},${v-24})`;x.fillRect(i*128+(j%2)*64,j*64,128,64);if(j%2&&i===3)x.fillRect(-64,j*64,128,64)}
+  x.strokeStyle='rgba(110,98,78,.55)';x.lineWidth=2.5;for(let j=0;j<8;j++){x.beginPath();x.moveTo(0,j*64);x.lineTo(512,j*64);x.stroke();for(let i=0;i<=4;i++){x.beginPath();x.moveTo(i*128+(j%2)*64,j*64);x.lineTo(i*128+(j%2)*64,j*64+64);x.stroke()}}
+  for(let i=0;i<9000;i++){x.fillStyle=r()<.5?'rgba(0,0,0,.05)':'rgba(255,255,255,.08)';x.fillRect(r()*512,r()*512,2,2)}return tex(c)}
+export function fachada(casa,movil){
+  const E=movil?2:3,[c,x]=lienzo(256*E,128*E),r=rng(9);x.scale(E,E/2); // 7 m x 3.1 m
+  x.fillStyle='#fff';x.fillRect(0,0,256,256);for(let i=0;i<2600;i++){x.fillStyle=`rgba(${r()<.5?'120,95,60':'255,255,255'},${r()*.07})`;x.fillRect(r()*256,r()*256,1.5,r()*26)}
+  for(let i=0;i<9;i++){const X=r()*256,g=x.createLinearGradient(0,0,0,90);g.addColorStop(0,'rgba(96,78,52,.16)');g.addColorStop(1,'rgba(96,78,52,0)');x.fillStyle=g;x.fillRect(X,0,3+r()*7,90)}
+  const v=(X,W,puerta,pers)=>{const y=puerta?52:76,h=puerta?192:92;x.fillStyle='rgba(70,54,30,.35)';x.fillRect(X-3,y-5,W+10,h+12);x.fillStyle='#f4efe3';x.fillRect(X-5,y-7,W+10,h+12);
+    const g=x.createLinearGradient(X,y,X+W,y+h);g.addColorStop(0,'#b5cdd8');g.addColorStop(.35,'#6f8b99');g.addColorStop(.36,'#93aebb');g.addColorStop(.6,'#4d6470');g.addColorStop(1,'#2b3a44');x.fillStyle=g;x.fillRect(X,y,W,h);
+    x.fillStyle='rgba(240,232,214,.55)';x.fillRect(X+3,y,W*.24,h);
+    x.fillStyle='#e9e6df';x.fillRect(X,y-1,W,h*pers);x.fillStyle='rgba(80,74,62,.4)';for(let q=y+3;q<y+h*pers;q+=7)x.fillRect(X,q,W,1.6);
+    x.fillStyle='#f7f5ef';x.fillRect(X+W/2-1.6,y,3.2,h);x.fillRect(X,y+h-3,W,3);x.fillStyle='#d9cfb9';if(!puerta)x.fillRect(X-8,y+h+4,W+16,6);x.fillStyle='rgba(60,45,25,.25)';if(!puerta)x.fillRect(X-8,y+h+10,W+16,7)};
+  if(casa){v(44,52,0,.2);v(162,52,0,.5)}else{v(28,80,1,.16);v(168,50,0,.42)}
+  x.fillStyle='rgba(90,75,50,.22)';x.fillRect(0,250,256,3);return tex(c)}
+export function ondas(){const n=128,[c,x]=lienzo(n,n),d=x.createImageData(n,n),k=6.2832/n;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=Math.cos(i*k*3+Math.sin(j*k*2)*2)+.6*Math.cos(i*k*7-j*k*5),b=Math.cos(j*k*4+Math.sin(i*k*3)*1.6)+.6*Math.sin(j*k*8+i*k*6),q=(j*n+i)*4;d.data[q]=128+a*38;d.data[q+1]=128+b*38;d.data[q+2]=235;d.data[q+3]=255}x.putImageData(d,0,0);return tex(c,false)}
+export function vidriera(comida){const[c,x]=lienzo(512,256),r=rng(21),g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#5b6c74');g.addColorStop(1,'#26323a');x.fillStyle=g;x.fillRect(0,0,512,256);
+  x.fillStyle='rgba(255,226,170,.5)';for(let i=0;i<6;i++){x.beginPath();x.arc(45+i*84,26,9,0,7);x.fill()}
+  if(comida){x.fillStyle='#8a5a34';x.fillRect(10,150,325,106);x.fillStyle='#e8d6b4';x.fillRect(10,144,325,9);x.fillStyle='#c98f4e';for(let i=0;i<9;i++){x.beginPath();x.ellipse(32+i*35,137,13,9,0,0,7);x.fill()}x.fillStyle='#1f2a2f';x.fillRect(30,52,285,58);x.fillStyle='rgba(255,250,235,.8)';for(let c=0;c<4;c++)for(let i=0;i<5;i++)x.fillRect(42+c*68,60+i*9,24+r()*24,3)}else for(const y of[120,176])for(let i=0,X=14;X<330;i++){const w=12+r()*22,h=18+r()*30;x.fillStyle=`hsl(${r()*360},${25+r()*30}%,${45+r()*25}%)`;x.fillRect(X,y-h,w,h);X+=w+5}
+  if(!comida){x.fillStyle='#c8b793';x.fillRect(10,120,325,5);x.fillRect(10,176,325,5);x.fillRect(10,232,325,24)}
+  x.fillStyle='rgba(20,28,34,.7)';x.fillRect(372,30,110,226);x.fillStyle='rgba(180,205,215,.35)';x.fillRect(380,38,94,218);x.fillStyle='#e9e4d8';x.fillRect(462,130,6,40);
+  x.fillStyle='#ece8de';for(const X of[0,346,362,494,506])x.fillRect(X,0,6,256);x.fillRect(0,0,512,6);
+  x.fillStyle='rgba(255,255,255,.1)';x.beginPath();x.moveTo(60,0);x.lineTo(180,0);x.lineTo(70,256);x.lineTo(-50,256);x.fill();return tex(c)}
+export function cartel(nombre,color){const[c,x]=lienzo(512,72);x.fillStyle=color;x.fillRect(0,0,512,72);x.fillStyle='rgba(255,255,255,.16)';x.fillRect(0,0,512,5);x.fillStyle='rgba(0,0,0,.22)';x.fillRect(0,66,512,6);let f=46;x.textAlign='center';x.textBaseline='middle';do x.font=`700 ${f}px Rubik,system-ui,sans-serif`;while(x.measureText(nombre).width>480&&(f-=2)>17);x.fillStyle='#fff';x.fillText(nombre,256,37,484);const t=tex(c);t.wrapS=t.wrapT=T.ClampToEdgeWrapping;return t}
