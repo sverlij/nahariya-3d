@@ -9,6 +9,7 @@ Sitio estático: sin compilación ni servidor propio. Necesita servirse por HTTP
 - `data/ciudad.json`, `data/lugares.json` : generados, no editar a mano.
 - `data/servicios.json` : directorio municipal y de gobierno en tres idiomas (20 servicios, sus edificios y emergencias). Se edita a mano. Fuente: NANA News, nana.org.il/government-municipal-services, verificado por ellos el 31-07-2026. Al cambiar un edificio (`sitios`) hay que correr `preparar.py`; los textos, teléfonos y horarios se toman directo.
 - `data/refugios.json` : los 160 refugios de la lista municipal, con `q` = 2 punto comprobado, 1 aproximado, 0 sin punto confiable. Lo genera `herramientas/refugios.py` desde `fuentes/refugios.json`; ahí se anotan las correcciones a mano (`MANO`). Es información de seguridad: ante la duda, `q=0`.
+- `data/migunyot.json` : las 144 migunyot (casetas de hormigón en la calle) de la lista municipal. La lista no trae coordenadas: la tabla de `herramientas/migunyot.py` guarda el punto deducido de cada una, su dirección y el lugar en tres idiomas. Para corregir una caseta se cambia su línea y se vuelve a correr. `fuentes/migunyot.json` guarda el texto original.
 - `data/caminos.json` : red de calles y sendas para ir a pie. La genera `herramientas/caminos.py`.
 - `data/alturas.json` : pisos corregidos a mano `{id: pisos}`. Pegar aquí lo que entrega el botón "Copiar correcciones".
 - `data/arreglos.json` : corregir la categoría de un lugar u ocultarlo.
@@ -16,7 +17,8 @@ Sitio estático: sin compilación ni servidor propio. Necesita servirse por HTTP
 
 ## Qué es real y qué es estimado
 - Real: contornos de edificios, calles y su sentido, costa, canal, vías, cruces, semáforos, paradas, negocios (Overture Maps 2026-12-16: OpenStreetMap, Microsoft, Meta). Escuelas, baños, agua, estacionamientos, plazas y miradores: OpenStreetMap, diciembre 2026.
-- Refugios: lista municipal de marzo de 2026 leída en miklat.co.il (el sitio municipal no responde a conexiones desde fuera). Los puntos salen de la dirección y se comprobaron contra la calle: 129 bien, 20 aproximados, 11 sin punto (solo dirección). Falta confirmarlos en la calle y faltan las migunyot (casetas de hormigón).
+- Refugios: lista municipal de marzo de 2026 leída en miklat.co.il (el sitio municipal no responde a conexiones desde fuera). Los puntos salen de la dirección y se comprobaron contra la calle: 129 bien, 20 aproximados, 11 sin punto (solo dirección). Falta confirmarlos en la calle.
+- Migunyot: lista municipal copiada de https://www.nahariya.muni.il/1001/ en diciembre de 2026, traducida al inglés por el navegador. Los nombres de calles y los textos en hebreo se reconstruyeron. 43 con referencia clara, 64 aproximadas, 37 sin punto. Falta confirmarlas en la calle.
 - Sin punto exacto: unas 30 fichas que la fuente dejó en el centro genérico (campo 12 = 1); no llevan globo y su botón busca la dirección.
 - Estimado: casi todas las alturas, fachadas, balcones, puertas, techos, alumbrado, bancas, autos, tren y peatones (no hay árboles, a pedido); el lugar exacto de cada vidriera en su fachada.
 

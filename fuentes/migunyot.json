@@ -1,0 +1,876 @@
+{
+"fuente": "https://www.nahariya.muni.il/1001/",
+"nota": "Lista municipal de migunyot, copiada de la pagina el 2026-12-25. La pagina estaba traducida al ingles por el navegador: algunos nombres de calles estan mal traducidos.",
+"columnas": [
+"numero",
+"lugar",
+"direccion",
+"barrio"
+],
+"filas": [
+[
+1,
+"Boymel-Achziv Neighborhood Synagogue",
+"HaPnina Street",
+"Boymel- Achziv"
+],
+[
+2,
+"Near the kindergartens",
+"1 Almog St.",
+"Boymel- Achziv"
+],
+[
+3,
+"Commercial center",
+"100 Nightingale Street",
+"Green Nahariya"
+],
+[
+4,
+"Parking in front of the 'All Ages' Park",
+"69 Aliya St.",
+"Amidar"
+],
+[
+6,
+"Botanical-zoological garden",
+"15 Ben Gaon St.",
+"Crushed"
+],
+[
+7,
+"Herzl Commercial Center 1 (corner of Shapira St.)",
+"1 Herzl St.",
+"North City"
+],
+[
+8,
+"Pier Promenade Parking Lot - South/East Side",
+"5 Ha'Ma'apilim St.",
+"city"
+],
+[
+9,
+"Athletics Fields - Ort School of Science and Arts",
+"Pinchas Lavon St.",
+"city"
+],
+[
+10,
+"Hagaaton Blvd.",
+"Corner of Highway 4 near the entrance to the railway promenade",
+"city"
+],
+[
+11,
+"Lieberman House (East)",
+"Irish 2",
+"Ein Sarah"
+],
+[
+12,
+"40 HaHagana St.",
+"Next to the sports field, Neve Alon Bldg.",
+"Amidar"
+],
+[
+13,
+"Nahariya Green Commercial Center",
+"61 Zamir St.",
+"Green Nahariya"
+],
+[
+14,
+"Yeshiva Abir Yaakov",
+"48 Ben Zvi Blvd.",
+"Katznelson"
+],
+[
+15,
+"27 Abir Yaakov St. (Katzenelson)",
+"27 Abir Yaakov St.",
+"Katznelson"
+],
+[
+16,
+"Pier Promenade (south of the performance stage)",
+"5 Ha'Ma'apilim St.",
+"city"
+],
+[
+17,
+"South Sportek Tennis Center",
+"38 Ashkelon St.",
+"Ein Sarah"
+],
+[
+18,
+"North Sportek Tennis Center",
+"38 Ashkelon St.",
+"Ein Sarah"
+],
+[
+19,
+"Sportek Tennis Center",
+"38 Ashkelon St.",
+"Ein Sarah"
+],
+[
+20,
+"Sportek Tennis Center (on the court)",
+"38 Ashkelon St.",
+"Ein Sarah"
+],
+[
+21,
+"Leisure Culture Park (Skateboarding) - West Side",
+"5 Sokolov St.",
+"city"
+],
+[
+22,
+"Leisure Culture Park (Skateboarding) - Eastern Side",
+"5 Sokolov St.",
+"city"
+],
+[
+23,
+"Commercial Center - Neve Alon Bldg. (Amidar)",
+"29 HaHagana St.",
+"Amidar"
+],
+[
+24,
+"Tennis and Sports Center - Government Building",
+"5 Rabbi Akiva St.",
+"governmental"
+],
+[
+25,
+"Near the sports fields adjacent to Golda School",
+"7 Saifen St.",
+"South City"
+],
+[
+26,
+"Football Academy - near the parking lot (north)",
+"Football Academy",
+"Ariel Sharon"
+],
+[
+27,
+"Highway 4 - Hagaaton Blvd. Tramway to the north",
+"Independence Road, corner of Ga'aton",
+"city"
+],
+[
+28,
+"Magshiim Park",
+"Haim Levav St.",
+"Yitzhak Shamir"
+],
+[
+29,
+"IDB Promenade near the Adventure Park",
+"Hasked St., corner of Shazar",
+"Ein Sarah"
+],
+[
+30,
+"Park for children with special needs",
+"42 Eshkol Street",
+"cluster"
+],
+[
+31,
+"IDB South Promenade",
+"Opposite Balfour Promenade",
+"Ein Sarah"
+],
+[
+32,
+"Ein Sara Commercial Center",
+"31 Zalman Shazar Blvd.",
+"Ein Sarah"
+],
+[
+33,
+"Trumpeldor Commercial Center",
+"HaHaKhalutz St., corner of Bar Kochba",
+"Trumpeldor"
+],
+[
+34,
+"\"Gali Galil\" Beach",
+"5 Ha'Ma'apilim St.",
+"city"
+],
+[
+35,
+"Family Park (middle of the park)",
+"The Road to Peace, Peres",
+"Shimon Peres"
+],
+[
+36,
+"East Gate of Golda School",
+"116 Weizmann St.",
+"South City"
+],
+[
+37,
+"Veterinary Service / West Gate of Golda School",
+"69 Balfour St.",
+"South City"
+],
+[
+38,
+"Opposite the eastern entrance to the 'Age for All Ages Park'",
+"42 HaHagana St.",
+"Amidar"
+],
+[
+39,
+"Business Complex - Ben Gaon St.",
+"31 David Ben Gaon St.",
+"Amidar"
+],
+[
+40,
+"Central Park - Ariel Sharon Neighborhood",
+"101 - 14 Yehida Street",
+"Ariel Sharon"
+],
+[
+41,
+"In front of the playground on Nesher Street",
+"4 Nesher St.",
+"Green Nahariya"
+],
+[
+42,
+"Nahariya Green Commercial Center",
+"90 Zamir St.",
+"Green Nahariya"
+],
+[
+43,
+"Ussishkin Elementary School Gate",
+"1 Ezra St.",
+"Ussishkin"
+],
+[
+44,
+"Sokolov Beach",
+"44 Sokolov St.",
+"city"
+],
+[
+45,
+"Lieberman House",
+"2 Irit St.",
+"Ein Sarah"
+],
+[
+46,
+"\"Gali Galil\" Beach",
+"5 Ha'Ma'apilim St.",
+"city"
+],
+[
+47,
+"Highway 4 near the garage complex",
+"Opposite the Ussishkin neighborhood",
+"Ussishkin"
+],
+[
+48,
+"Eshkol Park",
+"Near the petanque courts",
+"cluster"
+],
+[
+49,
+"Football Academy - near the parking lot (north)",
+"Football Academy",
+"Ariel Sharon"
+],
+[
+50,
+"IDB Promenade",
+"36 Ashkenaz St.",
+"Ein Sarah"
+],
+[
+51,
+"Ein Sara Sports Hall Parking",
+"44 Iris St.",
+"Ein Sarah"
+],
+[
+52,
+"Shuttle stop near Katznelson Park",
+"Nachalat Asher St.",
+"Katznelson"
+],
+[
+53,
+"Galilee School Shuttle Stop",
+"Derech Yehiam St.",
+"governmental"
+],
+[
+54,
+"Near Hadror School and ORT Magshim High School",
+"2 Livneh St.",
+"Yitzhak Shamir"
+],
+[
+55,
+"Moshe Sena Park",
+"Shekhar Ussishkin",
+"Ussishkin"
+],
+[
+56,
+"Playground",
+"8 Dolev Street",
+"Yitzhak Shamir"
+],
+[
+57,
+"South Sports Park Parking Lot",
+"Dolev Street",
+"Yitzhak Shamir"
+],
+[
+59,
+"Family Park North Parking Lot",
+"The Road to Peace, Peres",
+"Shimon Peres"
+],
+[
+60,
+"Sold Street Tennis Courts",
+"10 Sold St.",
+"South City"
+],
+[
+62,
+"Shufersal parking lot",
+"36 Ghetto Fighters Street",
+"South City"
+],
+[
+63,
+"Fitness Complex - Ha'apilim Street",
+"Opposite the illegal immigrants 40",
+"North City"
+],
+[
+64,
+"Ghetto Fighters Street, corner of Sold",
+"Corner of Sold Street",
+"South City"
+],
+[
+65,
+"Ephraim Sharir Park",
+"Issy La Molino Street",
+"Ussishkin"
+],
+[
+66,
+"Ghetto Fighters Street, corner of Ga'aton",
+"Corner of HaGa'aton Blvd.",
+"city"
+],
+[
+67,
+"Leisure and Culture Park",
+"Near the surf shop",
+"city"
+],
+[
+68,
+"Abraham Avinu Synagogue",
+"27 Ashkelon St.",
+"Ein Sarah"
+],
+[
+69,
+"Military Cemetery - Western Side",
+"Opposite 69 Balfour St.",
+"South City"
+],
+[
+70,
+"Military Cemetery - Western Side",
+"Opposite 69 Balfour St.",
+"South City"
+],
+[
+71,
+"Shuttle stop at the entrance to Ga'aton",
+"8 Hagaaton Blvd.",
+"city"
+],
+[
+72,
+"Front Mashbir Parking Lot",
+"22 Hagaaton Blvd.",
+"city"
+],
+[
+73,
+"Hagaaton Blvd., corner of Weizmann",
+"Weizmann 59",
+"city"
+],
+[
+74,
+"National Insurance (Weizmann)",
+"62 Weizmann St.",
+"city"
+],
+[
+75,
+"City Center - 42 Hagaaton Blvd.",
+"42 Hagaaton Blvd.",
+"city"
+],
+[
+76,
+"Mobel Saar Promenade",
+"7 Yitzhak Sadeh St.",
+"city"
+],
+[
+77,
+"Tel Hai Park",
+"46 Tel Hai St.",
+"Trumpeldor"
+],
+[
+78,
+"Weizmann-Gaaton Transportation Station",
+"63 Weizmann St.",
+"city"
+],
+[
+79,
+"Parking on Raychik St., corner of Ga'aton",
+"Rajchik St.",
+"city"
+],
+[
+80,
+"Panorama Passage",
+"24 Shimon Reich Street",
+"city"
+],
+[
+81,
+"Ulpanat Harel Transportation Station",
+"86 Weizmann Street",
+"South City"
+],
+[
+82,
+"Inside the cemetery near the graves",
+"Opposite the convoy route",
+"New cemetery"
+],
+[
+83,
+"Sports Park Mizrahi Parking Lot",
+"-",
+"Yitzhak Shamir"
+],
+[
+84,
+"Opposite the Sportek complex, next to the South Amphitheater",
+"Ashkelon Street, corner of Shazar",
+"Ein Sarah"
+],
+[
+85,
+"Post Office - Trumpeldor Blvd.",
+"33 Trumpeldor St.",
+"Trumpeldor"
+],
+[
+86,
+"Neighborhood Center",
+"3 Ha'agan St.",
+"Boymel Achziv"
+],
+[
+88,
+"8 Lohamei Hagetaot St.",
+"Ghetto Fighters",
+"city"
+],
+[
+89,
+"Sports fields near Ariel Sharon School",
+"Paratroopers Street",
+"Ariel Sharon"
+],
+[
+90,
+"Commercial center",
+"Yehiam Road 6",
+"Katznelson"
+],
+[
+91,
+"Nahariya main intersection heading east",
+"Ben Zvi Blvd.",
+"city"
+],
+[
+92,
+"Magshiim Park",
+"Haim Levav St.",
+"Yitzhak Shamir"
+],
+[
+93,
+"Westbound bus stop",
+"Old Highway 89 near the Galilee Medical Center",
+"East of the city"
+],
+[
+94,
+"Nahariya main intersection heading east",
+"Ben Zvi Blvd.",
+"city"
+],
+[
+95,
+"Gil Park Parking for all ages (adjacent to basketball court)",
+"Aliyah Street",
+"Neve Alon (Amidar)"
+],
+[
+96,
+"\"Song of the Sea Beach\" parking lot",
+"Northern Promenade - Aliyah St.",
+"Neve Alon (Amidar)"
+],
+[
+97,
+"Highway 4",
+"Bus stop in front of the IT Center heading north",
+"East City"
+],
+[
+98,
+"64 Nahalat Asher St.",
+"Near the minimarket",
+"Regum"
+],
+[
+99,
+"31 Ben Gaon St.",
+"In front of a shopping center",
+"Crushed"
+],
+[
+100,
+"At the intersection near Operation Entebbe 1 Street",
+"Shimon Peres neighborhood",
+"East City"
+],
+[
+101,
+"Highway 4",
+"Ha'atzmaut Road near the bus stop (opposite the IT Center) heading south",
+"East City"
+],
+[
+102,
+"8 Sahlab Street",
+"Ein Sarah",
+"South of the city"
+],
+[
+103,
+"31 Sahlab Street",
+"Ein Sarah",
+"South of the city"
+],
+[
+104,
+"Shazar Blvd., westbound (near the traffic circle)",
+"Ein Sarah",
+"South of the city"
+],
+[
+105,
+"18 Hagaaton Blvd.",
+"(Next to Good Pharm)",
+"downtown"
+],
+[
+106,
+"20 Hagaaton Blvd.",
+"Yad Labanim Square",
+"downtown"
+],
+[
+107,
+"Highway 89",
+"Highway 4, southeast side",
+"East of the city"
+],
+[
+108,
+"Shalom HaGalil Street Playground",
+"Ariel Sharon",
+"Ariel Sharon"
+],
+[
+109,
+"Playground on Sirkin Street",
+"Rabbi Akiva",
+"Sheriff Yoseftal"
+],
+[
+110,
+"26 Lohamei Hagetaot St.",
+"26 Lohamei Hagetaot St.",
+"city"
+],
+[
+111,
+"Highway 89 at the entrance to Ariel Sharon Blvd.",
+"Entrance to Ariel Sharon Blvd.",
+"East of the city"
+],
+[
+112,
+"Yom Kippur Street",
+"Near the daycare center, Ariel Sharon Blvd.",
+"East of the city"
+],
+[
+113,
+"The new Highway 89",
+"Highway 4 Northeast Intersection",
+"East of the city"
+],
+[
+114,
+"Heart Park",
+"Har Meron St.",
+"Trumpeldor"
+],
+[
+115,
+"Haim Levav St. at the intersection of Highway 89",
+"Mr. Yitzhak Shamir",
+"East of the city"
+],
+[
+116,
+"50 Ha'Ma'apilim Street",
+"Near the intersection of Adamit Street",
+"North City"
+],
+[
+117,
+"1 Yavne St.",
+"Yavne Park Parking, Neve Alon Neighborhood (Amidar)",
+"Amidar"
+],
+[
+118,
+"1 Founders Street",
+"South side near the railway promenade",
+"city"
+],
+[
+119,
+"47 Shazar Blvd.",
+"Near the building complex",
+"Ein Sarah"
+],
+[
+120,
+"14 Shazar Blvd.",
+"Near a bus stop",
+"Ein Sarah"
+],
+[
+121,
+"71 Balfour St.",
+"Near a bus stop",
+"Ein Sarah"
+],
+[
+122,
+"94 Balfour St.",
+"Near a bus stop",
+"Ein Sarah"
+],
+[
+123,
+"109 Balfour St.",
+"Near a bus stop",
+"Ein Sarah"
+],
+[
+124,
+"Nofar St.",
+"Near a bus stop",
+"Ein Sarah"
+],
+[
+125,
+"Iris St., West Side",
+"Iris St., West Side",
+"Ein Sarah"
+],
+[
+126,
+"Iris St., eastern side",
+"Iris St., eastern side",
+"Ein Sarah"
+],
+[
+127,
+"Rabbi Chaim Ben Atar St.",
+"Near the entrance to Ussishkin School",
+"Ein Sarah"
+],
+[
+128,
+"Highway 4",
+"Next to the bus stop under the bridge",
+"city"
+],
+[
+129,
+"Highway 4",
+"Next to the bus stop under the bridge",
+"city"
+],
+[
+130,
+"Galilee Hospital",
+"Old Route 89 near the bus stop",
+"East City"
+],
+[
+131,
+"The method parking lot",
+"Hashita St. - Kaplan St.",
+"South City"
+],
+[
+132,
+"Promenade",
+"Near the southern Sokolov parking lot",
+"South City"
+],
+[
+133,
+"30 Ben Gaon St.",
+"The Railway Promenade",
+"Crushed"
+],
+[
+134,
+"The Anemone Trail-Aliyah Street",
+"The Movel Promenade",
+"Neve Alon (Amidar)"
+],
+[
+135,
+"54 Ha'Ma'apilim St.",
+"Adamit St.",
+"Northern Promenade (Neve Alon Amidar)"
+],
+[
+136,
+"5 Ha'Ma'apilim St.",
+"Promenade parking lot exit",
+"city"
+],
+[
+137,
+"5 Ha'Ma'apilim St.",
+"Promenade parking lot exit",
+"city"
+],
+[
+138,
+"Northern Promenade",
+"Aliyah St., near the Iscar Blades factory",
+"Amidar (Neve Alon)"
+],
+[
+139,
+"Northern Promenade",
+"Shonit St. | Near the square",
+"Boymel-Achziv"
+],
+[
+140,
+"Kishon St.",
+"Near the amusement park",
+"Ein Sarah"
+],
+[
+141,
+"Leo Beck St.",
+"At the intersection opposite Tzevonei Street",
+"South City"
+],
+[
+142,
+"Near the shopping center",
+"Kibbutz Galyut",
+"Regum"
+],
+[
+143,
+"Trumpeldor Street",
+"Near the marble factory",
+"Trumpeldor"
+],
+[
+144,
+"Elias Kalimian St.",
+"Near Star Mall",
+"Sprinzak"
+],
+[
+145,
+"Creators Street",
+"Northern Industrial Zone",
+"North City"
+],
+[
+146,
+"Creators Street",
+"Northern industrial area next to a logistics warehouse",
+"North City"
+],
+[
+147,
+"Highway 4",
+"Trampiada heading south",
+"city"
+],
+[
+148,
+"55 Lohamei Hagetaot St.",
+"Near Paz gas station",
+"South City"
+]
+]
+}
