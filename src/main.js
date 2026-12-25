@@ -4,6 +4,7 @@ import {crear} from './ciudad.js';
 import {crearCaminata} from './caminar.js';
 import {crearLuz,MODOS} from './luz.js';
 import {crearSonido} from './sonido.js';
+import {crearGps} from './gps.js';
 import {T as TX,CAT,CLAVES,nomCat} from './textos.js';
 const $=i=>document.getElementById(i),movil=matchMedia('(pointer:coarse)').matches,quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const guarda=(k,v)=>{try{localStorage.setItem(k,v)}catch{}},lee=k=>{try{return localStorage.getItem(k)}catch{return null}};
@@ -34,10 +35,10 @@ const porId=new Map(C.ED.map(e=>[e.id,e]));for(const k in fix)porId.has(k)&&C.al
 // ---- camara
 const K=new MapControls(cam,R.domElement);Object.assign(K,{maxPolarAngle:1.47,minDistance:28,maxDistance:4200,enableDamping:true,dampingFactor:.09,zoomToCursor:true});
 const V={bulevar:[[-190,120,215],[60,0,-6]],estacion:[[250,150,330],[395,0,150]],muelle:[[-1010,170,130],[-470,0,20]],playa:[[-900,130,560],[-520,0,330]],ciudad:[[-1650,1250,1500],[60,0,0]]};
-const vert=()=>innerWidth<innerHeight;let viaje=null;
-function ir(p,q,ms=1500){p=new T.Vector3(...p);q=new T.Vector3(...q);if(vert())p=q.clone().add(p.sub(q).multiplyScalar(1.35));if(quieto||!ms){cam.position.copy(p);K.target.copy(q);K.update();viaje=null}else viaje={a:cam.position.clone(),b:K.target.clone(),p,q,t:0,ms}}
+const vert=()=>innerWidth<innerHeight;let viaje=null,sigo=false;
+function ir(p,q,ms=1500){sigo=false;p=new T.Vector3(...p);q=new T.Vector3(...q);if(vert())p=q.clone().add(p.sub(q).multiplyScalar(1.35));if(quieto||!ms){cam.position.copy(p);K.target.copy(q);K.update();viaje=null}else viaje={a:cam.position.clone(),b:K.target.clone(),p,q,t:0,ms}}
 const vista=(n,ms)=>{if(W.E.on)salirCaminar();cerrar();ir(...V[n],ms)};
-R.domElement.addEventListener('pointerdown',()=>viaje=null);R.domElement.addEventListener('wheel',()=>viaje=null,{passive:true});
+R.domElement.addEventListener('pointerdown',()=>{viaje=null;sigo=false});R.domElement.addEventListener('wheel',()=>viaje=null,{passive:true});
 $('norte').onclick=()=>{const d=cam.position.distanceTo(K.target),y=cam.position.y-K.target.y,r=Math.sqrt(Math.max(1,d*d-y*y)),q=K.target;viaje={a:cam.position.clone(),b:q.clone(),p:new T.Vector3(q.x,cam.position.y,q.z+r),q:q.clone(),t:0,ms:700}};
 const zoom=f=>{const q=K.target;viaje={a:cam.position.clone(),b:q.clone(),p:q.clone().add(cam.position.clone().sub(q).multiplyScalar(f)).clampLength(0,9000),q:q.clone(),t:0,ms:350}};$('mas').onclick=()=>zoom(.6);$('menos').onclick=()=>zoom(1.6);
 
@@ -49,7 +50,20 @@ $('salir').onclick=salirCaminar;addEventListener('keydown',e=>e.code==='Escape'&
 // ---- luz y sonido
 const ICO={dia:'<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',atardecer:'<path d="M3 17h18M6 21h12M7 17a5 5 0 0 1 10 0M12 4v4.5M4.6 9.6l2 1.6M19.4 9.6l-2 1.6"/>',noche:'<path d="M19.5 14.2A8 8 0 1 1 9.8 4.5a6.3 6.3 0 0 0 9.7 9.7z"/>'},SI='<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/>';
 function amb(){const k=L.modo,b=$('luz'),s=$('son');b.innerHTML=`<svg viewBox="0 0 24 24">${ICO[k]}</svg>`;b.title=b.ariaLabel=t.luz+': '+t[k];s.innerHTML=`<svg viewBox="0 0 24 24">${SI}${SO.on?'<path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/>':'<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg>`;s.title=s.ariaLabel=SO.on?t.sonNo:t.sonSi}
-$('luz').onclick=()=>{const m=Object.keys(MODOS),k=m[(m.indexOf(L.modo)+1)%m.length];L.poner(k,quieto);sombra=true;guarda('n3d-luz',k);amb();$('aviso').textContent=t[k];$('aviso').hidden=false;clearTimeout(ta);ta=setTimeout(()=>$('aviso').hidden=true,1600)};let ta;
+$('luz').onclick=()=>{const m=Object.keys(MODOS),k=m[(m.indexOf(L.modo)+1)%m.length];L.poner(k,quieto);sombra=true;guarda('n3d-luz',k);amb();avisa(t[k])};
+let ta;function avisa(x,ms=1600){const a=$('aviso');a.textContent=x;a.hidden=false;clearTimeout(ta);ta=setTimeout(()=>a.hidden=true,ms)}
+// ---- GPS: punto propio, margen de error y seguimiento
+let yo=null,meta=null,giroYo=null;const aro=new T.Group();aro.visible=false;aro.position.y=.9;S.add(aro);{const m=o=>new T.MeshBasicMaterial({color:0x1a73e8,transparent:true,opacity:o,depthWrite:false,toneMapped:false,fog:false});aro.add(new T.Mesh(new T.CircleGeometry(1,56).rotateX(-Math.PI/2),m(.16)),new T.Mesh(new T.RingGeometry(.975,1,72).rotateX(-Math.PI/2),m(.7)))}
+const GP=crearGps({fija:p=>{if(p.x<-2280||p.x>1910||p.y<-2380||p.y>2600){const k=Math.hypot(p.x,p.y)/1000;finGps();return avisa(t.gFuera.replace('#',k.toLocaleString(lang,{maximumFractionDigits:k<10?1:0})),6000)}
+  meta=p;if(!yo){yo={...p};pintaGps();avisa(p.r>60?t.gPoca.replace('#',Math.round(p.r/10)*10):t.gListo,p.r>60?5000:1800);W.E.on?aPie():centra()}},falla:k=>{if(!GP.E.on)finGps();avisa(t[k],7000)}});
+const finGps=()=>{GP.apaga();yo=meta=giroYo=null;sigo=false;aro.visible=false;$('yo').hidden=true;pintaGps()};
+const pintaGps=()=>{const b=$('gps');b.className=!GP.E.on?'':yo?'on':'busca';b.setAttribute('aria-pressed',GP.E.on)};
+const centra=()=>{const q=K.target,o=cam.position.clone().sub(q).clampLength(140,300);o.y=Math.max(o.y,110);ir([meta.x+o.x,o.y,-meta.y+o.z],[meta.x,0,-meta.y],1200);sigo=true};
+const aPie=()=>caminar(meta.x,meta.y,C.calle(meta.x,meta.y).d<35?undefined:W.E.g);
+$('gps').onclick=()=>{if(!GP.E.on){if(GP.prende()){pintaGps();avisa(t.gBusca,6000)}}else if(yo&&W.E.on)aPie();else if(yo&&!sigo)centra();else{finGps();avisa(t.gFin)}};
+function puntoYo(dt){const e=$('yo');if(!yo)return;const k=1-Math.exp(-dt*2.5),mx=(meta.x-yo.x)*k,my=(meta.y-yo.y)*k;yo.x+=mx;yo.y+=my;yo.r+=(meta.r-yo.r)*k;if(sigo&&!viaje&&!W.E.on){K.target.x+=mx;cam.position.x+=mx;K.target.z-=my;cam.position.z-=my}
+  aro.visible=!W.E.on&&yo.r>6;aro.position.x=yo.x;aro.position.z=-yo.y;aro.scale.set(Math.min(400,yo.r),1,Math.min(400,yo.r));const r=GP.E.rumbo;if(r!=null){giroYo??=r;giroYo+=((r-giroYo+540)%360-180)*Math.min(1,dt*6)}
+  v3.set(yo.x,1,-yo.y);const p=!W.E.on&&pan(v3);e.hidden=!p;if(!p)return;e.style.transform=`translate(${p[0]}px,${p[1]}px)`;e.classList.toggle('mira',giroYo!=null);if(giroYo!=null){const a=giroYo*Math.PI/180,q=pan(v3.set(yo.x+Math.sin(a)*12,1,-yo.y-Math.cos(a)*12));if(q)e.firstChild.style.transform=`rotate(${Math.atan2(q[0]-p[0],p[1]-q[1])}rad)`}}
 $('son').onclick=()=>{SO.cambia(!SO.on);guarda('n3d-son',SO.on?'1':'0');amb()};
 const frente=l=>{const[x,y,a]=l.fr;return[x+Math.sin(a)*7+Math.cos(a)*1.5,y-Math.cos(a)*7+Math.sin(a)*1.5,a+Math.PI/2+.2]};
 
@@ -106,7 +120,7 @@ const cal=mkP(movil?8:14,$('etq'),'b'),glo=mkP(movil?8:16,$('pins'),'button').ma
 const NC=D.nombres.map(([n,e,x,y])=>({n,e,v:new T.Vector3(x,2,-y)}));LU.forEach(l=>{l.v=new T.Vector3(l.fr?l.fr[0]:l.x,l.fr?6:C.techo(l.x,l.y)+6,-(l.fr?l.fr[1]:l.y))});
 const v3=new T.Vector3(),pan=v=>{v3.copy(v).project(cam);return v3.z<1&&[(v3.x+1)/2*innerWidth,(1-v3.y)/2*innerHeight]};
 function rotulos(){if(W.E.on){for(const e of glo)e.style.display='none';for(const e of cal)e.style.display='none';const n=W.E.via?.n,x=n&&W.E.via.d<30?(lang==='he'?n[0]:n[1]||n[0]):'';if($('rot').textContent!==x)$('rot').textContent=x;$('rot').hidden=!x;return}const D0=cam.position.distanceTo(K.target),oc=[],lib=(x,y,w,a)=>{if(oc.some(o=>Math.abs(o[0]-x)<(o[2]+w)/2&&Math.abs(o[1]-y)<(o[3]+a)/2))return false;oc.push([x,y,w,a]);return true};
-  const arr=innerWidth<620?152:150,ok=p=>p&&p[0]>50&&p[0]<innerWidth-(p[1]>innerHeight-324?150:70)&&p[1]>arr&&p[1]<innerHeight-74;let i=0;
+  const arr=innerWidth<620?152:150,ok=p=>p&&p[0]>50&&p[0]<innerWidth-(p[1]>innerHeight-378?150:70)&&p[1]>arr&&p[1]<innerHeight-74;let i=0;
   const cand=[];if(act)cand.push([-1,act]);if(!edita&&(D0<620||cat||act))for(const l of LU)if(l!==act&&!l.ap&&(cat?l.g===cat:l.g!=='util')){const d=cam.position.distanceTo(l.v)*(l.st?.6:1);if(d<(cat?4000:Math.min(700,D0*1.6+60)))cand.push([d,l])}
   cand.sort((a,b)=>a[0]-b[0]);for(const[,l]of cand){if(i>=glo.length)break;const p=pan(l.v);if(!ok(p)&&l!==act||!p)continue;const nl=nom(l),w=Math.min(170,44+nl.length*7);if(!lib(p[0],p[1]-28,w+36,74)&&l!==act)continue;const b=glo[i++];if(b.l!==l||b.g!==lang){b.l=l;b.g=lang;b.firstChild.textContent=nl;b.style.setProperty('--c',l.color);b.onclick=()=>abrir(l,true)}b.className=l===act?'on':'';b.style.transform=`translate(-50%,-100%) translate(${p[0]}px,${p[1]-12}px)`;b.style.display=''}
   for(;i<glo.length;i++)glo[i].style.display='none';
@@ -114,7 +128,7 @@ function rotulos(){if(W.E.on){for(const e of glo)e.style.display='none';for(cons
   for(;i<cal.length;i++)cal[i].style.display='none'}
 
 // ---- idioma
-function idioma(){t=TX[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';$('lang').value=lang;$('q').placeholder=t.buscar;$('q').ariaLabel=t.buscar;$('x').ariaLabel=t.cerrar;for(const[i,k]of[['norte','norte'],['mas','mas'],['menos','menos'],['alt','corr']]){$(i).title=t[k];$(i).ariaLabel=t[k]}$('lang').ariaLabel='Idioma / שפה / Language';
+function idioma(){t=TX[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';$('lang').value=lang;$('q').placeholder=t.buscar;$('q').ariaLabel=t.buscar;$('x').ariaLabel=t.cerrar;for(const[i,k]of[['gps','gps'],['norte','norte'],['mas','mas'],['menos','menos'],['alt','corr']]){$(i).title=t[k];$(i).ariaLabel=t[k]}$('lang').ariaLabel='Idioma / שפה / Language';
   $('cred').replaceChildren(t.cred+' ',h('a',{href:'https://www.openstreetmap.org/copyright',target:'_blank',rel:'noopener',textContent:'OpenStreetMap'}),', Microsoft, Meta, ',h('a',{href:'https://overturemaps.org',target:'_blank',rel:'noopener',textContent:'Overture'}));
   $('salir').textContent=t.salir;$('pista').textContent=movil?t.pistaM:t.pista;$('palo').ariaLabel=t.caminar;$('views').replaceChildren(h('button',{type:'button',id:'bcam',textContent:t.caminar,onclick:()=>{const q=K.target,x=q.x,y=-q.z;caminar(...(C.calle(x,y).d<160?[x,y]:[0,-8]))}}),...Object.keys(V).map(k=>h('button',{type:'button',textContent:t[k],onclick:()=>vista(k)})));cats();amb();if(!$('res').hidden)lista();if(reab)abrir(reab)}
 $('lang').onchange=e=>{lang=e.target.value;guarda('n3d-lang',lang);idioma()};idioma();
@@ -129,10 +143,10 @@ function cuadro(dt){
   const d=cam.position.distanceTo(K.target);if(W.E.on){S.fog.near=90;S.fog.far=1500;cam.near=.2}else{S.fog.near=700+d*1.1;S.fog.far=5200+d*1.6;cam.near=Math.max(2,d/90)}cam.updateProjectionMatrix();
   C.mar.normalScale.setScalar(.35*Math.min(1,350/d));C.detalle(cam.position,movil?.75:1.2);if(!quieto||fr<2)C.mover(quieto?0:dt,K.target,W.E.on||cam.position.y<230,W.E.on);if(L.paso(dt,quieto)&&fr%3===0)sombra=true;if(W.E.on){if(fr%12===0)am=C.ambiente(W.E.x,W.E.y);SO.ambiente({...am,auto:C.autoCerca,via:W.E.via?.d<18?W.E.via.w:0,noche:MODOS[L.modo].noche});if(C.bocina)SO.bocina()}if(W.E.on||fr%8===0)C.carteles(K.target,W.E.on||cam.position.y<120?(movil?16:30):0);
   const ext=Math.min(2600,W.E.on?(dir.y<.4?115:75):Math.max(170,d*1.15));if(sombra||(W.E.on&&fr%(movil?3:2)===0)||ult.distanceTo(K.target)>ext*.12||Math.abs(uext-ext)>ext*.12){const c=sol.shadow.camera;c.left=c.bottom=-ext;c.right=c.top=ext;c.near=10;c.far=6000;c.updateProjectionMatrix();sol.target.position.copy(K.target);sol.position.copy(K.target).addScaledVector(dir,3000);R.shadowMap.needsUpdate=true;ult.copy(K.target);uext=ext;sombra=false}
-  R.render(S,cam);rotulos();$('norte').firstElementChild.style.transform=`rotate(${Math.atan2(cam.position.x-K.target.x,cam.position.z-K.target.z)}rad)`;fr++}
+  puntoYo(dt);R.render(S,cam);rotulos();$('norte').firstElementChild.style.transform=`rotate(${Math.atan2(cam.position.x-K.target.x,cam.position.z-K.target.z)}rad)`;fr++}
 const ini=location.hash.slice(1);vista(V[ini]?ini:'bulevar',0);addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(V[k])vista(k)});
 let a=performance.now(),ac=0,nc=0,lig=false;
 const paso=n=>{const dt=Math.min(.1,(n-a)/1000);ac+=n-a;a=n;if(++nc===45){const m=ac/45;if(m>36&&m<400){const p0=Math.min(devicePixelRatio,.85);if(pr>p0){pr=Math.max(p0,pr*.8);R.setPixelRatio(pr);talla()}else if(!lig){lig=true;C.ligero();sol.shadow.mapSize.setScalar(1024);sol.shadow.map?.dispose();sol.shadow.map=null;sombra=true}}ac=nc=0}cuadro(dt)};
-window.n3d={W,L,SO,S,caminar,salirCaminar,cuadro,ir,vista,abrir,LU,C,K,cam,SE,SV,info:()=>R.info.render,parar:()=>R.setAnimationLoop(null)};
+window.n3d={W,L,SO,S,caminar,salirCaminar,cuadro,ir,vista,abrir,LU,C,K,cam,SE,SV,GP,yo:()=>yo&&{...yo,sigo,giro:giroYo},info:()=>R.info.render,parar:()=>R.setAnimationLoop(null)};
 cuadro(0);$('load').classList.add('off');setTimeout(()=>$('load').remove(),700);R.setAnimationLoop(paso);if(!MODOS[L.modo].noche)setTimeout(()=>C.preparaNoche(R,cam),1500);
 }catch(e){console.error(e);$('lp').remove();$('lt').textContent='No se pudo abrir el mapa 3D en este dispositivo. '+e.message}

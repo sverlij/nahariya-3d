@@ -2,13 +2,13 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Nahariya en 3D</title>
-<meta name="claude:search" content="Navigable 3D scale-model map of the city of Nahariya, built from open map data. People fly over the boulevard, canal, beach and streets, search shops and services, browse a directory of municipal and government offices with phones, hours and locations, find public toilets, parking, schools and playgrounds, open a card with phone and directions, and correct building heights. People can also walk the streets at eye level with a joystick or keyboard, among traffic and people, and switch between day, sunset and a lit-up night. Architectural-model look. Also known as a 3D city map, digital twin or city guide.">
+<meta name="claude:search" content="Navigable 3D scale-model map of the city of Nahariya, built from open map data. People fly over the boulevard, canal, beach and streets, search shops and services, browse a directory of municipal and government offices with phones, hours and locations, find public toilets, parking, schools and playgrounds, open a card with phone and directions, and correct building heights. People can also walk the streets at eye level with a joystick or keyboard, among traffic and people, see their own position with GPS, and switch between day, sunset and a lit-up night. Architectural-model look. Also known as a 3D city map, digital twin or city guide.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="src/estilo.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 </head><body>
 <canvas id="gl" aria-label="Mapa 3D de Nahariya"></canvas>
-<div id="etq" aria-hidden="true"></div><div id="pins"></div>
+<div id="etq" aria-hidden="true"></div><div id="pins"></div><div id="yo" aria-hidden="true" hidden><i></i><b></b></div>
 <header>
   <form id="fb" role="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input id="q" type="search" autocomplete="off" enterkeyhint="search"><button type="button" id="x" hidden><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></form>
   <select id="lang"><option value="es">Español</option><option value="he">עברית</option><option value="en">English</option></select>
@@ -17,7 +17,7 @@
 </header>
 <aside id="card" hidden></aside>
 <nav id="views"></nav>
-<div id="ctl"><button id="son"></button><button id="luz"></button><button id="norte"><svg viewBox="0 0 24 24"><path class="n" d="M12 2l4.5 10h-9z"/><path class="s" d="M12 22l4.5-10h-9z"/></svg></button><button id="mas"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="menos"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="alt"><svg viewBox="0 0 24 24"><path d="M4 21V9l7-3v15M11 21V3l9 4v14M2 21h20"/></svg></button></div>
+<div id="ctl"><button id="son"></button><button id="luz"></button><button id="gps"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle class="c" cx="12" cy="12" r="2.6"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/></svg></button><button id="norte"><svg viewBox="0 0 24 24"><path class="n" d="M12 2l4.5 10h-9z"/><path class="s" d="M12 22l4.5-10h-9z"/></svg></button><button id="mas"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="menos"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="alt"><svg viewBox="0 0 24 24"><path d="M4 21V9l7-3v15M11 21V3l9 4v14M2 21h20"/></svg></button></div>
 <p id="aviso" role="status" hidden></p><div id="rot" hidden></div><button id="salir"></button><p id="pista" hidden></p><div id="palo" role="application" hidden><i id="perilla"></i></div>
 <p id="cred"></p>
 <div id="load"><h1>Nahariya</h1><p id="lt">Cargando la ciudad</p><progress id="lp" max="100" value="2"></progress></div>

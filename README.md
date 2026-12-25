@@ -5,7 +5,7 @@ Sitio estático: sin compilación ni servidor propio. Necesita servirse por HTTP
 
     python -m http.server 8000     # y abrir http://localhost:8000
 
-- `index.html`, `src/` : la página. `ciudad.js` construye la maqueta, `main.js` cámara, buscador y fichas, `caminar.js` el modo a pie, `gente.js` las personas, `luz.js` el día, atardecer y noche, `sonido.js` pasos y ambiente (generados, sin archivos), `texturas.js` los materiales, `textos.js` idiomas (es, he, en).
+- `index.html`, `src/` : la página. `ciudad.js` construye la maqueta, `main.js` cámara, buscador y fichas, `caminar.js` el modo a pie, `gente.js` las personas, `luz.js` el día, atardecer y noche, `sonido.js` pasos y ambiente (generados, sin archivos), `gps.js` la ubicación del teléfono (no se guarda ni se envía; pide HTTPS), `texturas.js` los materiales, `textos.js` idiomas (es, he, en).
 - `data/ciudad.json`, `data/lugares.json` : generados, no editar a mano.
 - `data/servicios.json` : directorio municipal y de gobierno en tres idiomas (20 servicios, sus edificios y emergencias). Se edita a mano. Fuente: NANA News, nana.org.il/government-municipal-services, verificado por ellos el 31-07-2026. Al cambiar un edificio (`sitios`) hay que correr `preparar.py`; los textos, teléfonos y horarios se toman directo.
 - `data/alturas.json` : pisos corregidos a mano `{id: pisos}`. Pegar aquí lo que entrega el botón "Copiar correcciones".
