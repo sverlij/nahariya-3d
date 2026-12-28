@@ -34,3 +34,12 @@
 28/12/2026 · Claude Code · Almacén de la Fase 4 activado con permiso de Marcos, mapa sin publicar. Tres tablas y un flujo privado en n8n con aviso por Telegram, y tres variables de producción en Vercel. Ciclo completo probado desde local contra el n8n real: proponer, aprobar, contar, deshacer y rechazar claves malas; datos de prueba retirados. `vercel build` pasa con Node 24 local e incluye los archivos necesarios. Falta: publicar y probar en Vercel, reconectar Google Drive en n8n, Android real, revisión nativa de textos.
 
 28/12/2026 · Claude Code · Lugares reales según las fotos de Marcos (dice tener autorización para usarlas en este proyecto), en la rama local `fotos-centro`, **sin subir ni publicar**. Nuevos o rehechos: municipalidad, Arena, hotel Madison, cartel «I ❤ NHR», juegos y toldos (ubicación aproximada), canal con piedra y barandas, torre de agua, barco, andenes y tren. Ciudad más blanca. Seis fotos en las fichas. Probado en Edge con teléfono simulado: fichas en es, he, ru y fr, toques, noche y a pie, sin errores de página. Rendimiento igual al publicado (CPU x4, 9 Mbps: primera vista 3,6 a 4,0 s; 41 a 50 FPS). Falta: aprobación de Marcos, Android real, y ubicación exacta del cartel, los juegos y las sombrillas del bulevar.
+
+28/12/2026 · Claude Code · **Publicada la versión con lugares según las fotos** con permiso de Marcos (commit 303c2e3) en Vercel y GitHub Pages. Versión anterior: 1f97001. Probada en los dos sitios.
+
+Decisiones de esta tanda (28/12/2026):
+- Fotos: Marcos indicó tener autorización para usarlas en este proyecto. Seis se muestran en las fichas, sin nombre de autor porque no se conoce; agregarlo si la autorización lo pide. El resto sirvió solo como modelo.
+- Cartel «I ❤ NHR», juegos con velas y toldos de la playa: ubicación deducida de fotos aéreas, sin confirmar. La ficha del cartel dice «ubicación aproximada».
+- Sombrillas verdes del bulevar: no se pusieron porque no se sabe dónde están. Tampoco se usó una foto del muelle, por dudas sobre el lugar.
+- Arena: horario «sin confirmar». Hotel Madison: su frente se pasó al lado sur, según la foto.
+- La municipalidad y el Madison se dibujan en `src/emblemas.js` (`PROPIOS`), no con los edificios de la ciudad.
