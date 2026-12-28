@@ -11,6 +11,8 @@ const semilla=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))%2147483646;r
 // estilo juguete: luz difusa sin reflejos. Ademas sus shaders se compilan mucho mas rapido en el telefono
 const M=(c,{roughness,metalness,envMapIntensity,...o}={})=>new T.MeshLambertMaterial({color:c,...o});
 const pares=a=>{const r=[];for(let i=0;i<a.length;i+=2)r.push(new T.Vector2(a[i],a[i+1]));return r};
+// lo que no se mueve calcula su posicion una sola vez, no en cada imagen. Volver a llamarla si cambian sus hijos
+export const quieta=o=>{T.Object3D.prototype.updateMatrixWorld.call(o,true);o.updateMatrixWorld=()=>{}};
 export const enP=(p,x,y)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i].y>y)!==(p[j].y>y)&&x<(p[j].x-p[i].x)*(y-p[i].y)/(p[j].y-p[i].y)+p[i].x)c=!c;return c};
 const dentro=(p,x,y,m)=>enP(p,x-m,y-m)&&enP(p,x+m,y-m)&&enP(p,x-m,y+m)&&enP(p,x+m,y+m);
 const PAL=[0xfff6e4,0xffebcb,0xfffcf4,0xfde3bb,0xfdf0e2,0xffe2c8,0xfbdcc0,0xfef4d6,0xf8f5ee,0xffdccc,0xe2f0ea,0xdfeaf5].map(c=>new T.Color(c)),TEJA=[0xe0683f,0xd4573a,0xec8455].map(c=>new T.Color(c)),CEM=[0xf0e9db,0xe8dfcd,0xf7f2e8].map(c=>new T.Color(c)),AMA=new T.Color(0xffc53d);
@@ -27,25 +29,34 @@ if(uN>.01){vec2 q=vMapUv,w=vec2(fract(q.x),1.-fract(q.y))*256.;bool iz=w.x<128.;
  float cor=mix(1.,.62,smoothstep(z.x+z.z*.3+a.x,z.x+z.z*.3-a.x,w.x)),pal=1.-.75*(1.-smoothstep(1.5,2.5+a.x,abs(w.x-z.x-z.z*.5)));
  totalEmissiveRadiance+=step(h,uV)*i.x*i.y*cor*pal*mix(vec3(1.,.62,.28),vec3(.86,.9,1.),step(.8,h2))*(.35+.75*h2)*uN;}`)};m.customProgramCacheKey=()=>'vn'+casa;return m};
 const LUZ=0xffc98a;
+// pide por adelantado los shaders de la vista de dia: se compilan en paralelo mientras se arma la ciudad.
+// Si un material cambia y no coincide, solo se pierde el adelanto: se compila despues, como siempre
+export function calienta(R,cam){
+  const S=new T.Scene(),s=new T.DirectionalLight(),g=new T.BoxGeometry(),tx=new T.Texture(),v={vertexColors:true},d={side:T.DoubleSide};s.castShadow=true;S.add(new T.HemisphereLight(),s,s.target);S.fog=new T.Fog(0);
+  const pon=(m,i)=>{const o=i?new T.InstancedMesh(g,m,1):new T.Mesh(g,m);if(i>1)o.setColorAt(0,new T.Color());o.receiveShadow=true;S.add(o)};
+  pon(ventanas(M(0,{map:tx,...v}),true));pon(ventanas(M(0,{map:tx,...v}),false));pon(M(0));pon(M(0),1);pon(M(0),2);pon(M(0,d));pon(M(0,{map:tx}));pon(M(0,v),1);pon(M(0,v),2);pon(M(0,{...v,...d}));pon(M(0,{...v,...d}),2);pon(M(0,{transparent:true}));pon(M(0,{map:tx,...d}),2);
+  pon(brillo(M(0,v),'pow(diffuseColor.rgb,vec3(3.))*vec3(3.2,2.3,1.3)'),1);pon(brillo(M(0),'diffuseColor.rgb*.75'),2);pon(brillo(M(0,{map:tx}),'diffuseColor.rgb*vec3(2.5,1.95,1.25)'),1);pon(brillo(M(0,v),'diffuseColor.rgb*vec3(.95,.85,.62)'));
+  for(const l of[0,2])pon(new T.MeshPhongMaterial({normalMap:tx,side:l}));R.compile(S,cam);return S}
 
-export function crear(S,D,LU,movil,AR,EMB){
+export function crear(S,D,LU,movil,EMB){
   const G=new T.Group();S.add(G);const O=new T.Object3D(),tc=new T.Color();
   const poner=(g,m,y=0)=>{const x=new T.Mesh(g,m);x.position.y=y;x.receiveShadow=true;G.add(x);return x};
   const uvMundo=(g,k)=>{const p=g.attributes.position,u=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){u[i*2]=p.getX(i)/k;u[i*2+1]=p.getZ(i)/k}g.setAttribute('uv',new T.BufferAttribute(u,2));return g};
   const plano=an=>{const s=new T.Shape(pares(an[0]));for(const h of an.slice(1))if(h.length>5)s.holes.push(new T.Path(pares(h)));const g=new T.ShapeGeometry(s);g.rotateX(-Math.PI/2);return g};
-  const capa=(l,m,y,k)=>poner(uvMundo(mergeGeometries(l.map(plano)),k),m,y);
-  poner(new T.PlaneGeometry(40000,40000,80,80).rotateX(-Math.PI/2),M(0xb9cf8c),-2.5);
-  capa(D.suelo,M(0xffffff,{map:X.tierra()}),Y0,34);capa(D.verde,M(0xffffff,{map:X.cesped()}),Y0+.03,16);capa(D.arena,M(0xffffff,{map:X.arena()}),Y0+.02,14);
-  const mPas=X.baldosa(),mV=M(0xffffff,{map:mPas});capa(D.senda,mV,Y0+.03,3);const VER=Y0+.06;capa(D.vereda,mV,VER,3);
-  capa(D.calzada,M(0xffffff,{map:X.asfalto(),roughness:.9}),CALZ,13);
+  const capa=(l,m,y,k)=>l.length&&poner(uvMundo(mergeGeometries(l.map(plano)),k),m,y);
+  poner(new T.PlaneGeometry(40000,40000,8,8).rotateX(-Math.PI/2),M(0xb9cf8c),-2.5);
+  const mSu=M(0xffffff,{map:X.tierra()}),mVe=M(0xffffff,{map:X.cesped()}),mAr=M(0xffffff,{map:X.arena()}),mCa=M(0xffffff,{map:X.asfalto()}),mCo=M(0xe9e4d8,{side:T.DoubleSide});
+  const mPas=X.baldosa(),mV=M(0xffffff,{map:mPas}),VER=Y0+.06;
+  // el suelo de una parte de la ciudad, en pasos sueltos para repartirlos entre imagenes
+  const terreno=Q=>[()=>capa(Q.suelo,mSu,Y0,34),()=>{capa(Q.verde,mVe,Y0+.03,16);capa(Q.arena,mAr,Y0+.02,14)},()=>{capa(Q.senda,mV,Y0+.03,3);capa(Q.vereda,mV,VER,3)},()=>capa(Q.calzada,mCa,CALZ,13),()=>muro(Q.calzada,CALZ-.02,VER+.005,mCo,.16)];
   // cordon de vereda y muros del canal: paredes verticales sobre los bordes reales
   const muro=(l,y0,y1,col,ancho)=>{const P=[],N=[],V=(ax,ay,bx,by)=>{const L=Math.hypot(bx-ax,by-ay)||1,nx=-(by-ay)/L,nz=-(bx-ax)/L;P.push(ax,y0,-ay,bx,y0,-by,bx,y1,-by,ax,y0,-ay,bx,y1,-by,ax,y1,-ay);for(let k=0;k<6;k++)N.push(nx,0,nz);
       if(ancho){const ox=(by-ay)/L*ancho,oy=-(bx-ax)/L*ancho;P.push(ax,y1,-ay,bx,y1,-by,bx+ox,y1,-(by+oy),ax,y1,-ay,bx+ox,y1,-(by+oy),ax+ox,y1,-(ay+oy));for(let k=0;k<6;k++)N.push(0,1,0)}};
     for(const an of l)for(const a of an)for(let i=0;i<a.length;i+=2){const j=(i+2)%a.length,b=v=>Math.abs(v/CEL-Math.round(v/CEL))<1e-4;if((a[i]===a[j]&&b(a[i]))||(a[i+1]===a[j+1]&&b(a[i+1])))continue;V(a[i],a[i+1],a[j],a[j+1])}
     // cada triangulo debe mirar hacia su normal; si no, la luz lo pinta por el reves
     for(let i=0;i<P.length;i+=9){const ux=P[i+3]-P[i],uy=P[i+4]-P[i+1],uz=P[i+5]-P[i+2],vx=P[i+6]-P[i],vy=P[i+7]-P[i+1],vz=P[i+8]-P[i+2];if((uy*vz-uz*vy)*N[i]+(uz*vx-ux*vz)*N[i+1]+(ux*vy-uy*vx)*N[i+2]<0)for(let k=0;k<3;k++){const t=P[i+3+k];P[i+3+k]=P[i+6+k];P[i+6+k]=t}}
-    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));return poner(g,M(col,{side:T.DoubleSide}))};
-  muro(D.calzada,CALZ-.02,VER+.005,0xcfcac0,.16);
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));return poner(g,col)};
+  terreno(D).forEach(f=>f());
   // ---- agua
   const nm=X.ondas(),mar=new T.MeshPhongMaterial({color:0x35b3cf,specular:0x6fb6c4,shininess:38,normalMap:nm,normalScale:new T.Vector2(.35,.35)});
   capa(D.mar.map(a=>[a]),mar,.22,60);let wx=0;D.mar.forEach(a=>{for(let i=0;i<a.length;i+=2)wx=Math.min(wx,a[i])});
@@ -67,8 +78,8 @@ export function crear(S,D,LU,movil,AR,EMB){
   const cel=new Map(),ck=(x,y)=>Math.floor(x/CEL)+','+Math.floor(y/CEL);
   const getC=(x,y)=>{const k=ck(x,y);let c=cel.get(k);if(!c){c={ed:[],au:[],pu:[],lu:[],luz:new T.Group(),x:(Math.floor(x/CEL)+.5)*CEL,z:-(Math.floor(y/CEL)+.5)*CEL,g:new T.Group(),det:new T.Group(),bal:new T.Group(),fijo:new T.Group()};c.g.position.y=Y0;c.g.add(c.det,c.bal);G.add(c.g,c.fijo,c.luz);cel.set(k,c)}return c};
   const grid=new Map(),GR=40;
-  const ED=D.edificios.map(([id,f,src,a])=>{const p=pares(a);let cx=0,cy=0;p.forEach(q=>{cx+=q.x/p.length;cy+=q.y/p.length});const e={id,f,src,p,cx,cy,ar:Math.abs(T.ShapeUtils.area(p))};e.c=getC(cx,cy);e.c.ed.push(e);
-    const xs=p.map(q=>q.x),ys=p.map(q=>q.y);for(let i=Math.floor(Math.min(...xs)/GR);i<=Math.max(...xs)/GR;i++)for(let j=Math.floor(Math.min(...ys)/GR);j<=Math.max(...ys)/GR;j++){const k=i+','+j;grid.has(k)||grid.set(k,[]);grid.get(k).push(e)}return e});
+  const ED=[],edif=l=>l.forEach(([id,f,src,a])=>{const p=pares(a);let cx=0,cy=0;p.forEach(q=>{cx+=q.x/p.length;cy+=q.y/p.length});const e={id,f,src,p,cx,cy,ar:Math.abs(T.ShapeUtils.area(p))};e.c=getC(cx,cy);e.c.ed.push(e);
+    const xs=p.map(q=>q.x),ys=p.map(q=>q.y);for(let i=Math.floor(Math.min(...xs)/GR);i<=Math.max(...xs)/GR;i++)for(let j=Math.floor(Math.min(...ys)/GR);j<=Math.max(...ys)/GR;j++){const k=i+','+j;grid.has(k)||grid.set(k,[]);grid.get(k).push(e)}ED.push(e)});edif(D.edificios);
   const caja=(x,y,z,Y=0,Z=0,U=0)=>new T.BoxGeometry(x,y,z).translate(U,Y,Z),cil=(a,b,h,y,n=6)=>new T.CylinderGeometry(a,b,h,n).translate(0,y,0);
   const junta=(...g)=>mergeGeometries(g.map(q=>q.index?q.toNonIndexed():q)),pint=(g,c)=>{const n=g.attributes.position.count,a=new Float32Array(n*3),q=new T.Color(c);for(let i=0;i<n;i++)a.set([q.r,q.g,q.b],i*3);g.setAttribute('color',new T.BufferAttribute(a,3));return g};
   const gT=new T.CylinderGeometry(.3,.3,1.3,8).rotateZ(Math.PI/2).translate(0,1.5,-.5),gP=new T.BoxGeometry(1.2,.08,1.9).rotateX(.7).translate(0,.75,.5),gB=new T.BoxGeometry(4.6,2.5,3.4).translate(0,1.25,0);
@@ -95,7 +106,7 @@ export function crear(S,D,LU,movil,AR,EMB){
     c.mesh=[];const mk=(A,m)=>{if(!A.p.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(A.p,3));g.setAttribute('color',new T.Float32BufferAttribute(A.c,3));if(A.u.length){g.setAttribute('uv',new T.Float32BufferAttribute(A.u,2));g.setAttribute('normal',new T.Float32BufferAttribute(A.n,3));g.setAttribute('aS',new T.Float32BufferAttribute(A.s,1))}else g.computeVertexNormals();const x=new T.Mesh(g,m);x.castShadow=x.receiveShadow=true;x.userData.r=A.r;c.g.add(x);c.mesh.push(x)};
     mk(Wc,matC);mk(Wa,matA);mk(F,matT);
     const pon=v=>O.position.set(v[0],v[1],v[2]);inst(gT,mT,boi,pon,c.det,false);inst(gP,mP,boi,pon,c.det);inst(gB,mB,caj,v=>{pon(v);O.rotation.y=v[3]},c.det);
-    inst(gBa,mBl,bal,(v,i,m)=>{pon(v);O.rotation.y=v[3];O.scale.x=v[5];m.setColorAt(i,tc.copy(v[6]).multiplyScalar(.97))},c.bal);inst(gAi,mVC,air,v=>{pon(v);O.rotation.y=v[3]},c.bal,false)}
+    inst(gBa,mBl,bal,(v,i,m)=>{pon(v);O.rotation.y=v[3];O.scale.x=v[5];m.setColorAt(i,tc.copy(v[6]).multiplyScalar(.97))},c.bal);inst(gAi,mVC,air,v=>{pon(v);O.rotation.y=v[3]},c.bal,false);if(c.fija)quieta(c.g)}
 
   // ---- autos: uno detallado para verlo de cerca y otro simple para lejos. El color de cada auto tine solo la chapa clara
   const rueda=(x,z,n=12)=>pint(new T.CylinderGeometry(.32,.32,.22,n).rotateX(Math.PI/2).translate(x,.32,z),0x17191b),afina=(g,y0,y1,k)=>{const p=g.attributes.position;for(let i=0;i<p.count;i++){const f=Math.max(0,Math.min(1,(p.getY(i)-y0)/(y1-y0)));p.setZ(i,p.getZ(i)*(1-(1-k)*f))}g.computeVertexNormals();return g};
@@ -108,11 +119,10 @@ export function crear(S,D,LU,movil,AR,EMB){
     for(const x of[1.32,-1.3])for(const z of[-1,1])L.push(rueda(x,z*.79),pint(new T.CylinderGeometry(.37,.37,.02,12,1).rotateX(Math.PI/2).translate(x,.34,z*.872),0x101214),pint(new T.CylinderGeometry(.2,.2,.03,10,1).rotateX(Math.PI/2).translate(x,.32,z*.9),0xb4b8bb));
     L.push(pint(caja(.02,.12,.5,.5,0,2.125),0xf6d23c),pint(caja(.02,.12,.5,.6,0,-2.125),0xf6d23c),pint(caja(.03,.1,.9,.56,0,2.1),0x22262a));return junta(...L)})();
   const mAu=M(0xffffff,{vertexColors:true,roughness:.35,metalness:.1,envMapIntensity:1}),CA=[0xffffff,0xfff4dc,0xffffff,0xb9c6cc,0xffc53d,0x4a5a68,0xe5483b,0x3f86d6,0x5cbfa5];
-  for(let i=0;i<D.estac.length;i+=3)getC(D.estac[i],D.estac[i+1]).au.push([D.estac[i],D.estac[i+1],D.estac[i+2]]);
-  for(const p of D.puertas)getC(p[0],p[1]).pu.push(p);
+  const autosP=Q=>{for(let i=0;i<Q.estac.length;i+=3){getC(Q.estac[i],Q.estac[i+1]).au.push([Q.estac[i],Q.estac[i+1],Q.estac[i+2]]);estorba(Q.estac[i],Q.estac[i+1],Q.estac[i+2],2.1,.86)}for(const p of Q.puertas)getC(p[0],p[1]).pu.push(p)};
   const fuera=(v,d)=>{const a=v[2];O.position.set(v[0]+Math.sin(a)*d,Y0+.05,-(v[1]-Math.cos(a)*d));O.rotation.y=a};
   const gPu=junta(pint(caja(1.9,2.5,.1,1.25),0xe9e2d3),pint(caja(1.5,2.25,.14,1.14),0x50636d),pint(caja(.06,2.25,.18,1.14),0xe9e2d3),pint(caja(.08,.5,.22,1.1,0,.2),0x2b2e31),pint(caja(2.5,.14,1.2,2.62,.6),0xdcd3c0),pint(caja(2.3,.1,.9,.02,.45),0xcfc6b4),pint(caja(.34,.5,.1,1.5,.03,1.3),0x8b9094));
-  const montar=c=>{c.lista=true;armar(c);const r=rng(semilla(c.x+'a'+c.z));c.aS=inst(gAu,mAu,c.au,(v,i,m)=>{O.position.set(v[0],CALZ,-v[1]);O.rotation.y=v[2]+(r()<.5?Math.PI:0);O.scale.setScalar(.92+r()*.12);m.setColorAt(i,tc.set(CA[r()*CA.length|0]))},c.fijo);inst(gPu,mVC,c.pu,v=>fuera(v,.04),c.fijo);alumbra(c)};
+  const montar=c=>{c.lista=true;armar(c);const r=rng(semilla(c.x+'a'+c.z));c.aS=inst(gAu,mAu,c.au,(v,i,m)=>{O.position.set(v[0],CALZ,-v[1]);O.rotation.y=v[2]+(r()<.5?Math.PI:0);O.scale.setScalar(.92+r()*.12);m.setColorAt(i,tc.set(CA[r()*CA.length|0]))},c.fijo);inst(gPu,mVC,c.pu,v=>fuera(v,.04),c.fijo);alumbra(c);quieta(c.fijo);quieta(c.luz)};
 
   // ---- mobiliario
   // autos detallados: un grupo chico que ocupa el lugar de los estacionados mas cercanos
@@ -123,28 +133,30 @@ export function crear(S,D,LU,movil,AR,EMB){
     detA.count=tapados.length;detA.instanceMatrix.needsUpdate=true;detA.instanceColor.needsUpdate=true;for(const c of toca)c.aS.instanceMatrix.needsUpdate=true}
   const obs=new Map(),OB=20,estorba=(x,y,a,hl,hw)=>{const o=[x,y,Math.cos(a),Math.sin(a),hl,hw],R=Math.hypot(hl,hw);for(let i=Math.floor((x-R)/OB);i<=(x+R)/OB;i++)for(let j=Math.floor((y-R)/OB);j<=(y+R)/OB;j++){const k=i+','+j;obs.has(k)||obs.set(k,[]);obs.get(k).push(o)}};
   const obst=(x,y,R)=>{const v=new Set();for(const i of[-R,R])for(const j of[-R,R])for(const o of obs.get(Math.floor((x+i)/OB)+','+Math.floor((y+j)/OB))||[])v.add(o);for(const o of v){const dx=x-o[0],dy=y-o[1];if(Math.abs(dx*o[2]+dy*o[3])<o[4]+R&&Math.abs(dy*o[2]-dx*o[3])<o[5]+R)return true}return false};
-  for(let i=0;i<D.estac.length;i+=3)estorba(D.estac[i],D.estac[i+1],D.estac[i+2],2.1,.86);
+  autosP(D);
   const crema=0xfff0d0,mFar=()=>brillo(M(0xffffff,{vertexColors:true}),'pow(diffuseColor.rgb,vec3(3.))*vec3(3.2,2.3,1.3)'),FO=[]; // FO: cada foco [x,y,alto]
   const gLu=junta(pint(cil(.05,.085,6.1,3.05,7),0xe9eef0),pint(cil(.13,.15,.35,.17,7),0xc9d2d6),pint(caja(1.7,.07,.07,6.08,0,.82),0xe9eef0),pint(caja(.62,.07,.2,6.1,0,1.75),0xdfe6e9),pint(caja(.52,.03,.15,6.05,0,1.75),crema));
-  for(let i=0;i<D.luces.length;i+=3){const[x,y,a]=D.luces.slice(i,i+3);getC(x,y).lu.push([x,y,a]);FO.push([x+Math.cos(a)*1.75,y+Math.sin(a)*1.75,6]);estorba(x,y,a,.09,.09)}
+  const farosD=Q=>{for(let i=0;i<Q.luces.length;i+=3){const[x,y,a]=Q.luces.slice(i,i+3);getC(x,y).lu.push([x,y,a]);FO.push([x+Math.cos(a)*1.75,y+Math.sin(a)*1.75,6]);estorba(x,y,a,.09,.09)}};farosD(D);
   for(const[x,y]of D.farolas){getC(x,y).lu.push([x,y,0,1]);FO.push([x,y,4.9]);estorba(x,y,0,.12,.12)}
   // charcos de luz en el suelo: colores por vertice que se apagan hacia el borde, sumados a la imagen
   const suma=()=>new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),abanico=(P,K)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(K,3));return g};
   const gCh=(()=>{const P=[],K=[],n=movil?14:20,an=[[0,1],[.28,.74],[.6,.26],[1,0]];for(let i=0;i<n;i++)for(let k=0;k<3;k++){const p=(j,q)=>{const a=(i+j)/n*6.2832;P.push(Math.cos(a)*an[q][0]*9,0,-Math.sin(a)*an[q][0]*9);const c=an[q][1];K.push(c,c,c)};p(0,k);p(0,k+1);p(1,k+1);if(k){p(0,k);p(1,k+1);p(1,k)}}return abanico(P,K)})(),mCh=suma(),mFa=mFar();
   function alumbra(c){const l=c.lu.filter(v=>!v[3]);inst(gLu,mFa,l,v=>{O.position.set(v[0],VER,-v[1]);O.rotation.y=v[2]},c.fijo);const m=inst(gCh,mCh,c.lu,v=>{const k=v[3]?0:1.75;O.position.set(v[0]+Math.cos(v[2])*k,VER+.03,-(v[1]+Math.sin(v[2])*k))},c.luz,false);if(m)m.receiveShadow=false}
   const cv=document.createElement('canvas');cv.width=cv.height=64;{const x=cv.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.12,'rgba(255,255,255,.55)');g.addColorStop(.4,'rgba(255,255,255,.12)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64)}
-  const gHa=new T.BufferGeometry();gHa.setAttribute('position',new T.Float32BufferAttribute(FO.flatMap(([x,y,h])=>[x,VER+h,-y]),3));const mHa=new T.PointsMaterial({size:3.4,map:new T.CanvasTexture(cv),transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false,color:0}),HA=new T.Points(gHa,mHa);HA.visible=false;G.add(HA);
+  const gHa=new T.BufferGeometry();const gF=new Map(),halos=l=>{gHa.setAttribute('position',new T.Float32BufferAttribute(FO.flatMap(([x,y,h])=>[x,VER+h,-y]),3));gHa.boundingSphere=null;l.forEach(f=>{const k=Math.floor(f[0]/40)+','+Math.floor(f[1]/40);gF.has(k)||gF.set(k,[]);gF.get(k).push(f)})};halos(FO);const mHa=new T.PointsMaterial({size:3.4,map:new T.CanvasTexture(cv),transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false,color:0}),HA=new T.Points(gHa,mHa);HA.visible=false;G.add(HA);
   // pocas luces verdaderas, siempre en los focos mas cercanos a quien camina
-  const gF=new Map();FO.forEach(f=>{const k=Math.floor(f[0]/40)+','+Math.floor(f[1]/40);gF.has(k)||gF.set(k,[]);gF.get(k).push(f)});const PL=[...Array(movil?3:6)].map(()=>{const l=new T.PointLight(LUZ,0,30,1.7);l.visible=false;G.add(l);return l});
+  const PL=[...Array(movil?3:6)].map(()=>{const l=new T.PointLight(LUZ,0,30,1.7);l.visible=false;G.add(l);return l});
   function focos(x,y){const c=[];for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const f of gF.get((Math.floor(x/40)+i)+','+(Math.floor(y/40)+j))||[])c.push([Math.hypot(f[0]-x,f[1]-y),f]);c.sort((a,b)=>a[0]-b[0]);const lim=Math.min(40,c[PL.length]?.[0]??40);PL.forEach((l,i)=>{const q=c[i];if(!q){l.intensity=0;return}l.position.set(q[1][0],VER+q[1][2]-.25,-q[1][1]);l.intensity=17*uN.value*Math.max(0,Math.min(1,(lim-q[0])/9))})}
   // ---- arboles y emblematicos. Se arman primero las celdas del centro; el resto, de a poco, con la ciudad ya en pantalla
-  const AB=crearArboles(G,AR,VER-.05,M,movil);for(const[x,y,t,s]of AB.pos)estorba(x,y,0,(t===1?.34:.2)*s,(t===1?.34:.2)*s);
-  const mu=LU.find(l=>l.c==='sitio:muni'),me=mu?.fr&&ED.find(e=>enP(e.p,mu.fr[0]-Math.sin(mu.fr[2])*.8,mu.fr[1]+Math.cos(mu.fr[2])*.8)),EB=crearEmblemas(G,EMB,M,brillo,VER,me&&{p:me.p.map(q=>[q.x,q.y]),h:me.f*H+.7,fr:mu.fr});for(const o of EB.OB)estorba(...o);
-  const colaC=[...cel.values()].sort((a,b)=>Math.hypot(a.x+60,a.z)-Math.hypot(b.x+60,b.z));let crece=[];
+  const AB=crearArboles(G,VER-.05,M,movil),planta=l=>{for(const[x,y,t,s]of AB.agrega(l))estorba(x,y,0,(t===1?.34:.2)*s,(t===1?.34:.2)*s)};planta(D.arboles);
+  const mu=LU.find(l=>l.c==='sitio:muni'),me=mu?.fr&&ED.find(e=>enP(e.p,mu.fr[0]-Math.sin(mu.fr[2])*.8,mu.fr[1]+Math.cos(mu.fr[2])*.8)),EB=crearEmblemas(G,EMB,M,brillo,VER,me&&{p:me.p.map(q=>[q.x,q.y]),h:me.f*H+.7,fr:mu.fr});
+  const orden=()=>[...cel.values()].filter(c=>!c.lista).sort((a,b)=>Math.hypot(a.x+60,a.z)-Math.hypot(b.x+60,b.z)),pasos=EB.pasos.map(f=>()=>{const n=EB.OB.length;f();for(const o of EB.OB.slice(n))estorba(...o)});let colaC=orden(),crece=[],entera=false;
+  // los barrios que llegan despues del centro
+  function agranda(Q){const n=FO.length;pasos.push(...terreno(Q),()=>{edif(Q.edificios);autosP(Q);farosD(Q);halos(FO.slice(n));planta(Q.arboles);zA.push(...zona(Q.arena));zP.push(...zona(Q.verde));colaC=orden();entera=true})}
   // arma un poco mas de ciudad; devuelve false cuando ya esta completa
-  function arma2(ms,anima){const t=performance.now();let hizo=false;do{const c=colaC.shift();if(c){montar(c);if(anima){c.g.scale.y=.02;crece.push(c)}}const a=AB.sigue();hizo=!!c||a;if(!hizo)break}while(performance.now()-t<ms);return hizo}
-  const empieza=R=>{while(colaC.length&&Math.hypot(colaC[0].x+60,colaC[0].z)<R)montar(colaC.shift());for(let i=0;i<(movil?14:24);i++)AB.sigue()};
-  const brota=dt=>{for(const c of crece)c.g.scale.y=Math.min(1,c.g.scale.y+(1.04-c.g.scale.y)*Math.min(1,dt*7));const n=crece.length;crece=crece.filter(c=>c.g.scale.y<1);return n>0};
+  function arma2(ms,anima){const t=performance.now();let hizo=!entera;do{const f=pasos.shift();if(f){f();hizo=true;continue}const c=colaC.shift();if(c){montar(c);if(anima){c.g.scale.y=.02;crece.push(c)}else{c.fija=true;quieta(c.g)}}const a=AB.sigue();if(!c&&!a)break;hizo=true}while(performance.now()-t<ms);return hizo}
+  const empieza=R=>{while(colaC.length&&Math.hypot(colaC[0].x+60,colaC[0].z)<R){const c=colaC.shift();montar(c);c.fija=true;quieta(c.g)}for(let i=0;i<(movil?14:24);i++)AB.sigue()};
+  const brota=dt=>{for(const c of crece)c.g.scale.y=Math.min(1,c.g.scale.y+(1.04-c.g.scale.y)*Math.min(1,dt*7));const n=crece.length;crece=crece.filter(c=>{if(c.g.scale.y<1)return true;c.fija=true;quieta(c.g)});return n>0};
   const DT=new T.Group();G.add(DT);const gir=v=>{O.position.set(v[0],VER,-v[1]);O.rotation.y=v[2]};
   inst(junta(pint(cil(.07,.12,5,2.5,8),0xf4f6f4),pint(caja(1.5,.08,.24,5.02),0xf4f6f4),pint(cil(.2,.24,.3,.15,8),0xe0e4e2),pint(caja(.5,.03,.18,4.965,0,-.48),crema),pint(caja(.5,.03,.18,4.965,0,.48),crema)),mFa,D.farolas,gir,DT);for(const b of D.bancas)estorba(b[0],b[1],b[2],.92,.3);for(const b of D.semaforos)estorba(b[0],b[1],0,.1,.1);for(const b of D.paradas)estorba(b[0]+Math.sin(b[2])*.3*-1,b[1]+Math.cos(b[2])*.3,b[2],1.85,.4);
   inst(junta(...[-.2,0,.2].map(z=>caja(1.8,.05,.15,.46,z)),...[.62,.8].map(y=>caja(1.8,.13,.05,y,-.27)),caja(.07,.46,.5,.23,0,-.7),caja(.07,.46,.5,.23,0,.7)),M(0xa06c3c),D.bancas,gir,DT);
@@ -230,12 +242,12 @@ export function crear(S,D,LU,movil,AR,EMB){
   const cal=D.calles.map(([w,a,n])=>({w,a,n}));
   function calle(x,y){let b=null,bd=1e9;for(const c of cal)for(let i=0;i<c.a.length-2;i+=2){const d=segD(x,y,c.a[i],c.a[i+1],c.a[i+2],c.a[i+3]);if(d<bd){bd=d;b=[c,i]}}const[c,i]=b;return{d:bd,n:c.n>=0?D.rotulos[c.n]:null,w:c.w,a:Math.atan2(c.a[i+3]-c.a[i+1],c.a[i+2]-c.a[i]),seg:c.a.slice(i,i+4)}}
   // ---- detalle segun distancia
-  function detalle(pos,k){for(const c of cel.values()){const d=Math.hypot(Math.max(0,Math.abs(c.x-pos.x)-CEL/2),Math.max(0,Math.abs(c.z-pos.z)-CEL/2),pos.y);c.det.visible=d<(pos.y<40?90:800)*k;c.bal.visible=d<200*k;c.fijo.visible=d<(pos.y<60?330:280)*k;c.luz.visible=brilla&&d<1100*k}DT.visible=pos.y<900;AB.detalle(pos,k)}
-  return{ED,mar,EB,sigue:arma2,empieza,brota,get falta(){return colaC.length},tren,mover,detalle,carteles,calle,LC,VER,CALZ,noche,persona,async preparaNoche(R,cam){const v=[...PL,HA,lf,SP].filter(Boolean),a=v.map(o=>o.visible),b=[...cel.values()].map(c=>c.luz.visible);v.forEach(o=>o.visible=true);cel.forEach(c=>c.luz.visible=true);const pr=R.compileAsync(S,cam);v.forEach((o,i)=>o.visible=a[i]);[...cel.values()].forEach((c,i)=>c.luz.visible=b[i]);await pr},libre:(x,y,R)=>!choca(x,y,R)&&!aguaEn(x,y,R)&&!obst(x,y,R*.7),
+  function detalle(pos,k){const niebla=S.fog?.far??1e9;for(const c of cel.values()){const d=Math.hypot(Math.max(0,Math.abs(c.x-pos.x)-CEL/2),Math.max(0,Math.abs(c.z-pos.z)-CEL/2),pos.y);c.g.visible=d<niebla;c.det.visible=d<(pos.y<40?90:800)*k;c.bal.visible=d<(pos.y<30?95:200)*k;c.fijo.visible=d<(pos.y<30?230:280)*k;c.luz.visible=brilla&&d<1100*k}DT.visible=pos.y<900;AB.detalle(pos,k,niebla)}
+  return{ED,mar,EB,sigue:arma2,empieza,brota,agranda,tren,mover,detalle,carteles,calle,LC,VER,CALZ,noche,persona,async preparaNoche(R,cam){const v=[...PL,HA,lf,SP].filter(Boolean),a=v.map(o=>o.visible),b=[...cel.values()].map(c=>c.luz.visible);v.forEach(o=>o.visible=true);cel.forEach(c=>c.luz.visible=true);const pr=R.compileAsync(S,cam);v.forEach((o,i)=>o.visible=a[i]);[...cel.values()].forEach((c,i)=>c.luz.visible=b[i]);await pr},libre:(x,y,R)=>!choca(x,y,R)&&!aguaEn(x,y,R)&&!obst(x,y,R*.7),
     ambiente:(x,y)=>({mar:dLin(D.costa,x,y),canal:dLin(canalG,x,y)}),suelo:(x,y)=>hay(zA,x,y)?'arena':hay(zP,x,y)?'pasto':'',get autoCerca(){return cercaA},get bocina(){const b=bocina;bocina=false;return b},ligero(){NP=NP>>1},prueba:{AU,PE,obst,TR,get NP(){return NP}},
     elegir(e){const a=sel;sel=e;if(a&&(!e||a.c!==e.c))armar(a.c);if(e)armar(e.c)},
     altura(e,f){e.f=f;e.src=2;armar(e.c)},
     tocar(ray){const m=[];for(const c of cel.values())if(c.mesh)m.push(...c.mesh);const h=ray.intersectObjects(m,false)[0];return h&&{e:h.object.userData.r[h.faceIndex],x:h.point.x,y:-h.point.z,z:h.point.y,pared:h.face.normal.y<.5,d:h.distance}},
     // edificio que contiene el punto, o el mas cercano a menos de m metros
-    edificioEn(x,y,m){let b=null,d=m;for(const e of ED){e.ra??=Math.max(...e.p.map(q=>Math.hypot(q.x-e.cx,q.y-e.cy)));if(Math.hypot(e.cx-x,e.cy-y)>e.ra+d)continue;if(enP(e.p,x,y))return e;for(let i=0,j=e.p.length-1;i<e.p.length;j=i++){const a=e.p[i],c=e.p[j],s=segD(x,y,a.x,a.y,c.x,c.y);if(s<d){d=s;b=e}}}return b},
+    edificioEn(x,y,m){let b=null,d=m;const v=new Set();for(const i of[-m,m])for(const j of[-m,m])for(const e of grid.get(Math.floor((x+i)/GR)+','+Math.floor((y+j)/GR))||[])v.add(e);for(const e of v){e.ra??=Math.max(...e.p.map(q=>Math.hypot(q.x-e.cx,q.y-e.cy)));if(Math.hypot(e.cx-x,e.cy-y)>e.ra+d)continue;if(enP(e.p,x,y))return e;for(let i=0,j=e.p.length-1;i<e.p.length;j=i++){const a=e.p[i],c=e.p[j],s=segD(x,y,a.x,a.y,c.x,c.y);if(s<d){d=s;b=e}}}return b},
     techo(x,y){let b=0;for(const e of cel.get(ck(x,y))?.ed||[])if(Math.hypot(e.cx-x,e.cy-y)<25)b=Math.max(b,e.f*H);return b}}}

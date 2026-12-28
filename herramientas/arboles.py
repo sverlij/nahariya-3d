@@ -1,6 +1,6 @@
 """Arboles de adorno (OpenStreetMap no tiene arboles sueltos en Nahariya): data/arboles.json.
 Son DECORATIVOS, no un inventario. Se plantan solo en suelo libre: ni calles, ni veredas, ni edificios, ni vias, ni agua, ni frente a vidrieras.
-Tipos: 0 copa redonda, 1 eucalipto (orillas del Ga'aton, como en la realidad), 2 palmera (paseo maritimo), 3 cipres. Correr despues de preparar.py."""
+Tipos: 0 copa redonda, 1 eucalipto (orillas del Ga'aton, como en la realidad), 2 palmera (paseo maritimo), 3 cipres. Correr despues de preparar.py y antes de compactar.py."""
 import json,math,random,pathlib
 from PIL import Image,ImageDraw
 R=pathlib.Path(__file__).parent.parent
@@ -49,8 +49,8 @@ def cada(a,paso,ini=0):
     ax,ay,bx,by=a[i:i+4];L=math.dist((ax,ay),(bx,by)) or 1e-9
     while s<L:yield ax+(bx-ax)*s/L,ay+(by-ay)*s/L,(bx-ax)/L,(by-ay)/L;s+=paso
     s-=L
-# orillas del Ga'aton: sobre la vereda de la ribera, lejos de puentes, farolas y bancas
-fijo=[(p[0],p[1],9) for p in c['puentes']]+[(p[0],p[1],2.4) for p in c['farolas']+c['bancas']]
+# orillas del Ga'aton: sobre la vereda de la ribera, lejos de puentes, farolas y bancas. El primer punto de fijo es donde empieza el paseo a pie
+fijo=[(1.6,.7,7)]+[(p[0],p[1],9) for p in c['puentes']]+[(p[0],p[1],2.4) for p in c['farolas']+c['bancas']]
 cal=[(w,a) for w,a,*_ in c['calles']]
 def enCalle(x,y):
   for w,a in cal:

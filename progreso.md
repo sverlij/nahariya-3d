@@ -22,3 +22,5 @@
 - Es independiente del Portal de Nahariya: no tocar ese proyecto desde aquí.
 - Todo texto nuevo va en los cinco idiomas.
 - Antes de trabajar: `git pull`. Al terminar: guardar y subir a `main`.
+
+28/12/2026 · Claude Code · Fase 1 (centro) terminada en la rama local `fase-1-centro`, sin subir ni publicar. Estilo juguete, árboles de adorno, cinco lugares emblemáticos (estación, torre de agua, muelle, Casa Lieberman, municipalidad), carga por partes (centro primero) y créditos completos en el teléfono. Medido en Edge con teléfono simulado, CPU x4 y 9 Mbps: primera vista de 11,9 a 4,35 s; entrada de 43 a 56 FPS; a pie de 39 a 47. Sin errores en consola. Falta: Android real, foto de la municipalidad para su fachada, revisión nativa de los textos nuevos, y bajar de 4 s. Siguiente: aprobación de Marcos y Fase 2 (negocios y vista de lista).
