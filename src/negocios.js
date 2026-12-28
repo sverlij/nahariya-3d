@@ -23,7 +23,7 @@ export const idiomas=l=>l.nb?.idi?.length?l.nb.idi:null;
 
 // ---- busqueda y filtros: una sola regla para el mapa y la lista. f={q,cat,ab,idi}
 export const palabras=q=>norm(q.trim()).split(/\s+/).filter(Boolean);
-export function filtra(todo,f){const ws=palabras(f.q||''),a=ahora(),base=todo.filter(l=>(!f.cat||l.g===f.cat)&&ws.every(w=>l.idx.includes(w))),r=[];let sinH=0,sinI=0;
+export function filtra(todo,f){const ws=palabras(f.q||''),a=ahora(),base=todo.filter(l=>(!l.cerro||ws.length)&&(!f.cat||l.g===f.cat)&&ws.every(w=>l.idx.includes(w))),r=[];let sinH=0,sinI=0;
   for(const l of base){const ab=f.ab?abierto(l,a):true,id=f.idi?idiomas(l):1;if(ab===null&&l.g!=='refugio'&&l.g!=='util')sinH++;if(!id&&l.g!=='refugio'&&l.g!=='util')sinI++;if(ab&&id&&(!f.idi||id.includes(f.idi)))r.push(l)}return{r,sinH,sinI}}
 // vale mas una palabra que empieza asi que un pedazo del medio (pan: Panaderia antes que Ulpan); lejos(l) desempata
 export function ordena(r,q0,lejos){const q=norm(q0.trim()),ws=palabras(q0),en=(x,q)=>!x?0:(' '+x).includes(' '+q)?-1:x.includes(q)?-.3:0,pt=l=>(l.rf?.n&&ws.includes(l.rf.n+'')?-2e6:0)+(q&&l.idx.startsWith(q)?-1e6:0)+(q?en(l.idx.split(' | ')[0],q)*1e5+en(l.irx,q)*6e4:0)+(l.nb?.ok?-2e4:0)+(l.s?-5e4:l.ap?9e4:lejos(l));return r.map(l=>[pt(l),l]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
@@ -32,6 +32,11 @@ export function ordena(r,q0,lejos){const q=norm(q0.trim()),ws=palabras(q0),en=(x
 const API='https://n8n-n8n.v8idxg.easypanel.host/webhook/nahariya-negocios',GR={health:'salud',food:'comer',supermarket:'compras',home:'compras',services:'servicios',transport:'servicios'},DIA=['sun','mon','tue','wed','thu','fri','sat'];
 const HM=/^([01]\d|2[0-3]):[0-5]\d$|^24:00$/,solo=x=>{let d=String(x||'').replace(/\D/g,'');return d.startsWith('972')?d.slice(3):d.replace(/^0/,'')};
 export async function planilla(){try{const r=await fetch(API,{signal:AbortSignal.timeout(8000)});if(!r.ok)return[];const j=await r.json();return Array.isArray(j.negocios)?j.negocios:[]}catch{return[]}}
+// ---- cambios propuestos por los negocios y aprobados por Marcos (/api/fichas). La copia de GitHub Pages usa el servidor de Vercel
+export const BASE=/^(localhost|127\.|.*\.vercel\.app$)/.test(location.hostname)?'':'https://nahariya-3d.vercel.app';
+export async function fichas(){try{const r=await fetch(BASE+'/api/fichas',{signal:AbortSignal.timeout(8000)});if(!r.ok)return{activo:false,l:[]};const j=await r.json();return{activo:j.activo===true,l:Array.isArray(j.l)?j.l:[]}}catch{return{activo:false,l:[]}}}
+export function semana(h){const o=[];h.forEach((q,i)=>{for(const[a,b]of q){const e=o.find(e=>e[1]===a&&e[2]===b);e?e[0].push(i):o.push([[i],a,b])}});return o}
+export function aplica(LU,l){let k=0;const m=new Map(LU.map(x=>[x.id,x]));for(const{n,c}of l){const x=m.get(n);if(!x||!c||x.st)continue;const nb={...(x.nb||{}),ok:1,q:0};if(c.tel){x.tel=c.tel;nb.t=[]}if(c.wa)nb.wa=c.wa;if(c.web&&/^https:/.test(c.web)){x.web=c.web;nb.w=''}if(c.dir)x.dir=c.dir;if(c.idi)nb.idi=c.idi.filter(k=>LG.includes(k));if(c.d)nb.d=LG.map(()=>c.d);if(c.h)nb.h=semana(c.h);x.cerro=!!c.cerro;x.nb=nb;indexa(x);k++}return k}
 export function encaja(LU,lista){let n=0;for(const b of lista){if(!b||typeof b.id!=='string'||!b.name?.es||!GR[b.category]||!b.address)continue;
     const nom=new Set(Object.values(b.name).filter(Boolean).map(norm)),tel=[b.phone,b.whatsapp].map(solo).filter(x=>x.length>=8),neg=LU.filter(l=>!l.st&&!l.rf&&!l.c.startsWith('o.'));
     // el mismo negocio: mismo enlace, o mismo telefono, o mismo nombre; nunca se adivina si hay mas de uno posible

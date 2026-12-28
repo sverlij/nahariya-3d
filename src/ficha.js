@@ -29,12 +29,12 @@ export function crearFicha(X,SV){
   const hablan=l=>{const q=idiomas(l);return q?h('div',{className:'fo sc'},h('span',{textContent:X.t.idiomas}),h('b',{textContent:q.map(k=>LEN[k]).join(', ')})):falta(X.t.idiomas)};
   // negocio, lugar o baño: v el cuerpo, a los botones ya puestos por quien llama, extra lo propio del mapa
   function negocio(l,a,extra=[]){const t=X.t,n=l.nb,k=i(),v=h('div',{className:'cu'}),q=(l.n||nom(l))+' '+l.dir+(n?.z||/נהריה/.test(l.n+l.dir)?'':' נהריה'),osm=l.c.startsWith('o.');
-    v.append(h('p',{className:'di',textContent:tipo(l)}));if(l.dir)v.append(h('p',{},h('bdi',{textContent:l.dir})));if(n.q)v.append(h('p',{className:'tu',textContent:t.dudoso}));
+    v.append(h('p',{className:'di',textContent:tipo(l)}));if(l.dir)v.append(h('p',{},h('bdi',{textContent:l.dir})));if(n.q)v.append(h('p',{className:'tu',textContent:t.dudoso}));if(l.cerro){v.append(h('p',{className:'tu',textContent:t.cerroF}));return v}
     if(n.h)v.append(n.h.length?horario(n.h,n.ok?t.hor:t.horO):h('div',{className:'ho'},h('b',{textContent:t.hor}),h('span',{className:'no',textContent:t.cerrado})));else if(!osm)v.append(falta(t.hor));
     if(n.d||l.of.length)v.append(h('h3',{textContent:t.ofrece}));if(n.d)v.append(h('p',{textContent:n.d[k]}));if(l.of.length)v.append(h('ul',{className:'of'},...l.of.map(x=>h('li',{textContent:x[k]}))));
     if(l.ap)a.prepend(enlace(busca(q),t.buscaDir,'p'));if(l.tel)a.prepend(h('a',{href:llama(l.tel),textContent:t.llamar}));v.append(a);
     if(!osm)v.append(h('h3',{textContent:t.contacto}),...contactos(l),hablan(l));if(n)v.append(h('div',{className:'act'},enlace(busca(q),t.goog),...extra));
-    if(n.ok)v.append(h('p',{className:'fu',textContent:t.revisado}));else{v.append(h('p',{className:'fu',textContent:l.ap?t.notaU:l.c==='o.parking'?t.notaP:osm?t.notaO:t.nota}));if(n)v.append(h('p',{className:'fu'},t.negF+(l.of.length?' '+t.negO:''),...(n.i?[' NANA: ',enlace('https://nana.org.il/directory/','nana.org.il'),'.']:[])))}return v}
+    if(n.ok)v.append(h('p',{className:'fu',textContent:t.revisado}));else{v.append(h('p',{className:'fu',textContent:l.ap?t.notaU:l.c==='o.parking'?t.notaP:osm?t.notaO:t.nota}));if(n)v.append(h('p',{className:'fu'},t.negF+(l.of.length?' '+t.negO:''),...(n.i?[' NANA: ',enlace('https://nana.org.il/directory/','nana.org.il'),'.']:[])))}if(X.prop&&n&&!osm&&l.id&&!l.ap)v.append(h('p',{className:'fu'},h('a',{className:'pr',href:X.prop+'propuesta.html?n='+encodeURIComponent(l.id)+'&lang='+X.lang,textContent:t.prop})));return v}
   const pie=()=>h('p',{className:'fu'},X.t.fuente+' ',enlace(SV.fuente.url,SV.fuente.nombre),', '+X.t.verif);
   // servicio, o edificio con todos sus servicios (deptos: las filas ya armadas)
   function servicio(l,a,deptos=[]){const t=X.t,s=l.s||l.st,lu=l.s?l.lu:l,v=h('div',{className:'cu'}),dir=lugar(l);if(s.wa)a.prepend(enlace('https://wa.me/'+s.wa,'WhatsApp','p'));if(!lu&&s.dirB)a.append(enlace(busca(s.dirB),t.buscaDir,'p'));
