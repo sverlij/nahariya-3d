@@ -44,6 +44,8 @@ Sitio estático: sin compilación ni servidor propio. Necesita servirse por HTTP
 - Refugios: lista municipal de marzo de 2026 leída en miklat.co.il (el sitio municipal no responde a conexiones desde fuera). Los puntos salen de la dirección y se comprobaron contra la calle: 129 bien, 20 aproximados, 11 sin punto (solo dirección). Falta confirmarlos en la calle.
 - Migunyot: lista municipal copiada de https://www.nahariya.muni.il/1001/ en diciembre de 2026, traducida al inglés por el navegador. Los nombres de calles y los textos en hebreo se reconstruyeron. 43 con referencia clara, 64 aproximadas, 37 sin punto. Falta confirmarlas en la calle.
 - Sin punto exacto: unas 30 fichas que la fuente dejó en el centro genérico (campo 12 = 1); no llevan globo y su botón busca la dirección.
-- Estimado: casi todas las alturas, fachadas, balcones, puertas, techos, alumbrado, bancas, árboles, autos, tren y peatones; el aspecto de la municipalidad (sin foto de referencia); el lugar exacto de cada vidriera en su fachada.
+- Estimado: casi todas las alturas, fachadas, balcones, puertas, techos, alumbrado, bancas, árboles, autos, tren y peatones; el lugar del cartel «I ❤ NHR», los juegos con velas y los toldos de la playa (según fotos aéreas); el lugar exacto de cada vidriera en su fachada.
+
+Fotos: municipalidad, torre de agua, estación, Arena, hotel Madison y cartel se modelaron con fotos aportadas por Marcos, que indicó tener autorización para este proyecto. Seis se muestran en las fichas (`fotos/`, se bajan al abrir cada una; lista en `src/ficha.js`). No están cubiertas por la licencia del código ni de los datos.
 
 Licencias: edificios y calles bajo ODbL; hay que mantener visible el crédito a OpenStreetMap y Overture.
