@@ -6,6 +6,9 @@ export const h=(tag,o={},...k)=>{const e=document.createElement(tag);for(const a
 export const enlace=(u,x,p)=>h('a',{href:u,target:'_blank',rel:'noopener',textContent:x,className:p||''});
 export const icono=g=>`<svg viewBox="0 0 24 24"><path d="${ICAT[g]||ICAT.paseo}"/></svg>`;
 export const busca=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+// fotos de lugares, aportadas por Marcos. Se bajan solo al abrir la ficha; si falla la carga, no queda un hueco
+const FOTOS=['estacion','torre','arena','nhr','muni','madison'],claveF=l=>l.emb||(l.c==='sitio:muni'?'muni':l.n==='Madison Hotel Nahariya'?'madison':'');
+export const foto=(l,alt)=>{const k=claveF(l);return FOTOS.includes(k)?[h('img',{className:'ft',src:`fotos/${k}.webp`,alt,width:720,height:405,decoding:'async',onerror(){this.remove()}})]:[]};
 // telefono como se marca en Israel: 04-..., 05x-..., 1-700-... o *1234
 const tele=n=>{if(!n.startsWith('+972'))return n;const d=n.slice(4);return d.length===4?'*'+d:d[0]==='1'?d.replace(/^(\d)(\d{3})(\d{3})(\d+)$/,'$1-$2-$3-$4'):('0'+d).replace(/^(0\d{1,2})(\d{3})(\d{4})$/,'$1-$2-$3')};
 export const llama=n=>'tel:'+(n.startsWith('+972')?tele(n).replace(/-/g,''):n);
@@ -28,7 +31,7 @@ export function crearFicha(X,SV){
     if(n.f||n.w==='fb')r.push(dato('Facebook',t.fbV,n.f?'https://www.facebook.com/'+n.f:w,1));return r}
   const hablan=l=>{const q=idiomas(l);return q?h('div',{className:'fo sc'},h('span',{textContent:X.t.idiomas}),h('b',{textContent:q.map(k=>LEN[k]).join(', ')})):falta(X.t.idiomas)};
   // negocio, lugar o baño: v el cuerpo, a los botones ya puestos por quien llama, extra lo propio del mapa
-  function negocio(l,a,extra=[]){const t=X.t,n=l.nb,k=i(),v=h('div',{className:'cu'}),q=(l.n||nom(l))+' '+l.dir+(n?.z||/נהריה/.test(l.n+l.dir)?'':' נהריה'),osm=l.c.startsWith('o.');
+  function negocio(l,a,extra=[]){const t=X.t,n=l.nb,k=i(),v=h('div',{className:'cu'},...foto(l,nom(l))),q=(l.n||nom(l))+' '+l.dir+(n?.z||/נהריה/.test(l.n+l.dir)?'':' נהריה'),osm=l.c.startsWith('o.');
     v.append(h('p',{className:'di',textContent:tipo(l)}));if(l.dir)v.append(h('p',{},h('bdi',{textContent:l.dir})));if(n.q)v.append(h('p',{className:'tu',textContent:t.dudoso}));if(l.cerro){v.append(h('p',{className:'tu',textContent:t.cerroF}));return v}
     if(n.h)v.append(n.h.length?horario(n.h,n.ok?t.hor:t.horO):h('div',{className:'ho'},h('b',{textContent:t.hor}),h('span',{className:'no',textContent:t.cerrado})));else if(!osm)v.append(falta(t.hor));
     if(n.d||l.of.length)v.append(h('h3',{textContent:t.ofrece}));if(n.d)v.append(h('p',{textContent:n.d[k]}));if(l.of.length)v.append(h('ul',{className:'of'},...l.of.map(x=>h('li',{textContent:x[k]}))));
@@ -37,7 +40,7 @@ export function crearFicha(X,SV){
     if(n.ok)v.append(h('p',{className:'fu',textContent:t.revisado}));else{v.append(h('p',{className:'fu',textContent:l.ap?t.notaU:l.c==='o.parking'?t.notaP:osm?t.notaO:t.nota}));if(n)v.append(h('p',{className:'fu'},t.negF+(l.of.length?' '+t.negO:''),...(n.i?[' NANA: ',enlace('https://nana.org.il/directory/','nana.org.il'),'.']:[])))}if(X.prop&&n&&!osm&&l.id&&!l.ap)v.append(h('p',{className:'fu'},h('a',{className:'pr',href:X.prop+'propuesta.html?n='+encodeURIComponent(l.id)+'&lang='+X.lang,textContent:t.prop})));return v}
   const pie=()=>h('p',{className:'fu'},X.t.fuente+' ',enlace(SV.fuente.url,SV.fuente.nombre),', '+X.t.verif);
   // servicio, o edificio con todos sus servicios (deptos: las filas ya armadas)
-  function servicio(l,a,deptos=[]){const t=X.t,s=l.s||l.st,lu=l.s?l.lu:l,v=h('div',{className:'cu'}),dir=lugar(l);if(s.wa)a.prepend(enlace('https://wa.me/'+s.wa,'WhatsApp','p'));if(!lu&&s.dirB)a.append(enlace(busca(s.dirB),t.buscaDir,'p'));
+  function servicio(l,a,deptos=[]){const t=X.t,s=l.s||l.st,lu=l.s?l.lu:l,v=h('div',{className:'cu'},...(lu?foto(lu,lu.st?lu.st.n[X.lang]:''):[])),dir=lugar(l);if(s.wa)a.prepend(enlace('https://wa.me/'+s.wa,'WhatsApp','p'));if(!lu&&s.dirB)a.append(enlace(busca(s.dirB),t.buscaDir,'p'));
     if(s.d)v.append(h('p',{textContent:s.d[X.lang]}));if(dir)v.append(h('p',{className:'di',textContent:(l.s&&l.s.s&&l.s.g==='muni'&&l.s.s==='muni'?lu.st.n[X.lang]+', ':'')+dir}));if(lu?.st.aprox)v.append(h('p',{textContent:t.aprox}));
     if(s.h24)v.append(h('div',{className:'ho'},h('span',{className:'si',textContent:t.siempre})));if(s.turno)v.append(h('p',{className:'tu',textContent:t.turno}));if(s.h)v.append(horario(s.h,t.atiende));if(s.ht)v.append(horario(s.ht,t.atiendeT));if(s.h||s.ht)v.append(h('p',{textContent:t.feriado}));if(l.s&&!s.h&&!s.ht&&!s.h24)v.append(falta(t.hor));
     if(s.nota)v.append(h('p',{textContent:s.nota[X.lang]}));v.append(a);if(s.tel)v.append(h('h3',{textContent:t.tel}),...s.tel.map(fono));if(s.fax)v.append(h('p',{},t.fax+' ',h('bdi',{dir:'ltr',textContent:s.fax})));

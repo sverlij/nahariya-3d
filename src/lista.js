@@ -1,7 +1,7 @@
 // Vista de lista: todo lo del mapa sin 3D. Sirve sin WebGL, con lector de pantalla o para quien la prefiera
 import {T as TX,LG,LEN,CAT,nomCat} from './textos.js';
 import {arma,refugios,filtra,ordena,abierto,planilla,encaja,fichas,aplica,BASE} from './negocios.js';
-import {h,enlace,icono,busca,crearFicha} from './ficha.js';
+import {h,enlace,icono,busca,foto,crearFicha} from './ficha.js';
 import {anota,mira} from './cuenta.js';
 const $=i=>document.getElementById(i),P=new URLSearchParams(location.search),lee=k=>{try{return localStorage.getItem(k)}catch{return null}},guarda=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 const X={lang:[P.get('lang'),lee('n3d-lang'),...(navigator.languages||[]).map(x=>x.slice(0,2).toLowerCase().replace('iw','he')),'es'].find(k=>LG.includes(k)),get t(){return TX[this.lang]},prop:''};
@@ -11,7 +11,7 @@ const tresD=l=>{const u='./?lang='+X.lang+(l&&idDe(l)?'&n='+encodeURIComponent(i
 function cuerpo(l){const a=h('div',{className:'act'}),t=X.t,id=idDe(l),caja=h('div',{className:'fic'});let v;
   if(!l.rf&&!l.ap&&!(l.s&&!l.lu))a.append(...F.rutas(l.emb?{lat:EM[l.emb].la,lon:EM[l.emb].lo}:l.lu||l),h('a',{href:tresD(l),textContent:t.ver3d}));
   if(id)a.append(h('button',{type:'button',className:'cp',textContent:t.compartir,onclick:()=>caja.replaceChildren(F.compartir(id,nom(l)))}));
-  if(l.emb){const e=EM[l.emb];v=h('div',{className:'cu'},h('p',{className:'di',textContent:e.dir[X.lang]}),h('p',{textContent:e.t[X.lang]}),a,h('p',{className:'fu'},t.fte+' ',...e.f.flatMap(([n,u],i)=>[i?', ':'',enlace(u,n)])))}
+  if(l.emb){const e=EM[l.emb];v=h('div',{className:'cu'},...foto(l,e.n[X.lang]),h('p',{className:'di',textContent:e.dir[X.lang]}),h('p',{textContent:e.t[X.lang]}),a,...(e.f.length?[h('p',{className:'fu'},t.fte+' ',...e.f.flatMap(([n,u],i)=>[i?', ':'',enlace(u,n)]))]:[]))}
   else if(l.rf){const r=l.rf;v=h('div',{className:'cu'},h('p',{className:'al',textContent:t.refAl}),h('p',{className:'di he'},h('bdi',{lang:'he',textContent:r.a})));if(r.e&&X.lang!=='he')v.append(h('p',{lang:'en',dir:'ltr',textContent:r.e}));v.append(h('p',{textContent:r.t?t.migD:r.s==null?'':r.s?t.refS:t.refT}));if(r.esc)v.append(h('p',{textContent:t.refE}));if(r.q<2)v.append(h('p',{className:'tu',textContent:t[(r.q?'refQ':'refU')+(r.t?'m':'')]}));
     v.append(h('div',{className:'act'},l.ap?enlace(busca(r.a+' נהריה'),t.buscaDir,'p'):enlace(`https://www.google.com/maps/dir/?api=1&destination=${r.la},${r.lo}&travelmode=walking`,t.ruta,'p')),r.t?h('p',{className:'fu'},t.refFm+' ',enlace('https://www.nahariya.muni.il/1001/','nahariya.muni.il')):h('p',{className:'fu'},t.refF+' ',enlace('https://miklat.co.il/he/shelters/nahariya/','miklat.co.il'),'. '+t.refF2))}
   else v=l.s||l.st?F.servicio(l,a,(l.ser||[]).map(e=>h('li',{},h('button',{type:'button',textContent:nom(e),onclick:()=>muestra(idDe(e))})))):F.negocio(l,a);

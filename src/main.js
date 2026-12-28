@@ -11,7 +11,7 @@ import {crearRed} from './ruta.js';
 import {abrir as abreDatos} from './datos.js';
 import {T as TX,LG,LEN,CAT,nomCat} from './textos.js';
 import {arma,refugios,filtra,ordena,abierto,ahora,planilla,encaja,indexa,fichas,aplica,BASE} from './negocios.js';
-import {h,enlace,icono,busca,crearFicha} from './ficha.js';
+import {h,enlace,icono,busca,foto,crearFicha} from './ficha.js';
 const $=i=>document.getElementById(i),movil=matchMedia('(pointer:coarse)').matches,quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const guarda=(k,v)=>{try{localStorage.setItem(k,v)}catch{}},lee=k=>{try{return localStorage.getItem(k)}catch{return null}};
 // idioma: el del enlace (?lang=ru), el que eligio la persona, el de su telefono, o español
@@ -47,7 +47,7 @@ const porId=new Map(C.ED.map(e=>[e.id,e]));for(const k in fix)porId.has(k)&&C.al
 const K=new MapControls(cam,R.domElement);Object.assign(K,{maxPolarAngle:1.47,minDistance:28,maxDistance:4200,enableDamping:true,dampingFactor:.09,zoomToCursor:true});
 const V={bulevar:[[150,92,96],[-62,0,-20]],estacion:[[250,150,330],[395,0,150]],muelle:[[-1010,170,130],[-470,0,20]],playa:[[-900,130,560],[-520,0,330]],ciudad:[[-1650,1250,1500],[60,0,0]]};
 // emblematicos: vista propia y ficha
-const VE={estacion:[[566,88,40],[438,2,136]],torre:[[-352,46,-248],[-288,12,-316]],muelle:[[-672,58,-128],[-596,0,-250]],lieberman:[[26,30,1626],[60,4,1676]]};Object.assign(V,{estacion:VE.estacion,muelle:VE.muelle});
+const VE={estacion:[[566,88,40],[438,2,136]],torre:[[-352,46,-248],[-288,12,-316]],muelle:[[-672,58,-128],[-596,0,-250]],lieberman:[[26,30,1626],[60,4,1676]],arena:[[404,46,92],[492,-8,140]],nhr:[[-513,17,-289],[-550,-4,-312]]};Object.assign(V,{estacion:VE.estacion,muelle:VE.muelle});
 const vert=()=>innerWidth<innerHeight;let viaje=null,sigo=false;
 function ir(p,q,ms=1500){sigo=false;p=new T.Vector3(...p);q=new T.Vector3(...q);if(vert())p=q.clone().add(p.sub(q).multiplyScalar(1.35));if(quieto||!ms){cam.position.copy(p);K.target.copy(q);K.update();viaje=null}else viaje={a:cam.position.clone(),b:K.target.clone(),p,q,t:0,ms}}
 const vista=(n,ms)=>{if(W.E.on)salirCaminar();cerrar();ir(...V[n],ms)};
@@ -128,7 +128,7 @@ const idDe=l=>l.emb?'e-'+l.emb:l.id,marca=l=>{if(l)anota(l);const id=l&&idDe(l),
 const botonC=(l,a)=>{if(idDe(l))a.append(h('button',{type:'button',className:'cp',textContent:t.compartir,onclick:()=>{const c=$('card');c.replaceChildren(cruz(),h('h2',{},h('bdi',{textContent:nom(l)})),F.compartir(idDe(l),nom(l)));c.querySelector('.x').focus()}}))};
 const porEnlace=id=>id.startsWith('e-')?EH[id.slice(2)]:[...LU,...SE].find(l=>l.id===id);
 let reab=null,BA=[];mira($('card'));
-function fichaE(l,vuela){const k=l.emb,e=EM[k];if(vuela&&W.E.on)salirCaminar();cerrar();act=l;reab=l;const c=$('card'),a=h('div',{className:'act'}),v=h('div',{className:'cu'},h('p',{className:'di',textContent:e.dir[lang]}),h('p',{textContent:e.t[lang]}),a);rutas({lat:e.la,lon:e.lo},a);botonC(l,a);marca(l);v.append(h('p',{className:'fu'},t.fte+' ',...e.f.flatMap(([n,u],i)=>[i?', ':'',enlace(u,n)])));c.classList.add('sv','ng');c.replaceChildren(cruz(),h('h2',{textContent:e.n[lang]}),v);c.hidden=false;if(vuela)ir(...VE[k])}
+function fichaE(l,vuela){const k=l.emb,e=EM[k];if(vuela&&W.E.on)salirCaminar();cerrar();act=l;reab=l;const c=$('card'),a=h('div',{className:'act'}),v=h('div',{className:'cu'},...foto(l,e.n[lang]),h('p',{className:'di',textContent:e.dir[lang]}),h('p',{textContent:e.t[lang]}),a);rutas({lat:e.la,lon:e.lo},a);botonC(l,a);marca(l);if(e.f.length)v.append(h('p',{className:'fu'},t.fte+' ',...e.f.flatMap(([n,u],i)=>[i?', ':'',enlace(u,n)])));c.classList.add('sv','ng');c.replaceChildren(cruz(),h('h2',{textContent:e.n[lang]}),v);c.hidden=false;if(vuela)ir(...VE[k])}
 function abrir(l,vuela){if(l.vh)return l.vh==='todos'?VI.todos():VI.abre(l.vh);if(l.emb)return fichaE(l,vuela);if(l.hito)return vista(l.hito);if(l.edi)return listaEd(l.edi);if(l.rf)return fichaR(l,vuela);if(l.s||l.st)return fichaS(l,vuela);if(l.ap)vuela=false;vuela=volar(l,vuela);cerrar();act=l.ap?null:l;reab=l;const c=$('card'),a=h('div',{className:'act'});
   if(!l.ap)rutas(l,a);botonC(l,a);const o=l.ap?[]:(enEd(),enEd(l.ede));
   c.classList.add('sv','ng');c.replaceChildren(cruz(),h('h2',{},h('bdi',{textContent:nom(l)})),F.negocio(l,a,o.length>1?[h('button',{type:'button',textContent:t.otros.replace('#',o.length-1),onclick:()=>listaEd(l.ede)})]:[]));c.hidden=false;marca(l);if(vuela)acercar(l)}
@@ -136,7 +136,7 @@ function abrir(l,vuela){if(l.vh)return l.vh==='todos'?VI.todos():VI.abre(l.vh);i
 let porEd=null;const enEd=e=>{if(!porEd){porEd=new Map();for(const l of LU){if(l.rf||l.ap)continue;const f=l.fr,b=f?C.edificioEn(f[0]-Math.sin(f[2])*.6,f[1]+Math.cos(f[2])*.6,1.5):C.edificioEn(l.x,l.y,l.nb||l.st?3:.01);if(!b)continue;l.ede=b;porEd.has(b)||porEd.set(b,[]);porEd.get(b).push(l)}}return porEd.get(e)||[]};
 function listaEd(e){const q=enEd(e),c=$('card'),pie=W.E.on;cerrar();ed=e;C.elegir(e);sombra=true;reab={edi:e};c.classList.add('sv','ng');c.replaceChildren(cruz(),h('h2',{textContent:t.edif}),h('div',{className:'cu'},h('p',{textContent:t.edifN.replace('#',q.length)}),h('ul',{},...q.map(l=>fila(l,false,pie)))));c.hidden=false}
 // un toque: primero el cartel, despues la vidriera mas cercana al dedo, despues todo el edificio
-function toca(ray){$('pista').hidden=true;const s=ray.intersectObjects(C.LC.children,false)[0],b=C.tocar(ray),m=!edita&&ray.intersectObjects(C.EB.TAP,false)[0],w=!edita&&VI?.toca(ray);if(w&&(!b||w.d<b.d+.5)&&(!s||w.d<s.distance))return VI.abre(w.id,true);if(m&&(!b||m.distance<b.d+.5)&&(!s||m.distance<s.distance)){if(m.object.userData.k!=='muni')return abrir(EH[m.object.userData.k])}
+function toca(ray){$('pista').hidden=true;const s=ray.intersectObjects(C.LC.children,false)[0],b=C.tocar(ray),m=!edita&&ray.intersectObjects(C.EB.TAP,false)[0],w=!edita&&VI?.toca(ray);if(w&&(!b||w.d<b.d+.5)&&(!s||w.d<s.distance))return VI.abre(w.id,true);if(m&&(!b||m.distance<b.d+.5)&&(!s||m.distance<s.distance)){const k=m.object.userData.k,l=EH[k]||LU.find(l=>k==='muni'?l.c==='sitio:muni':l.n==='Madison Hotel Nahariya');if(l)return abrir(l)}
   if(edita&&!W.E.on)return b?edificio(b.e):cerrar();if(s&&(!b||s.distance<b.d+1))return abrir(s.object.userData.l);if(!b||W.E.on&&b.d>70)return cerrar();
   const q=enEd(b.e),dis=l=>Math.hypot(l.fr[0]-b.x,l.fr[1]-b.y),v=b.pared&&b.z<5&&q.filter(l=>l.fr).sort((m,n)=>dis(m)-dis(n))[0];if(v&&dis(v)<4.5)return abrir(v);if(q.length)return q.length>1?listaEd(b.e):abrir(q[0]);const habia=!$('card').hidden;cerrar();if(!habia)avisa(t.sinNeg,2200)}
 function edificio(e){cerrar();ed=e;C.elegir(e);sombra=true;const c=$('card'),o=h('output',{textContent:e.f}),p=h('p',{textContent:[t.est,t.real,t.mano][e.src]});
@@ -192,7 +192,7 @@ const NC=D.nombres.map(([n,e,x,y])=>({n,e,v:new T.Vector3(x,2,-y)}));const ponV=
 // de lejos solo se rotulan unos pocos puntos de referencia; los negocios aparecen al acercarse o al elegir una categoria
 // la misma cosa no lleva dos carteles: la ficha de datos abiertos sigue en el buscador
 LU.forEach(l=>l.eco=l.c==='train_station'||/ליברמן|^טיילת נהריה$/.test(l.n));
-const EH=Object.fromEntries(Object.entries({estacion:12,torre:30,muelle:7,lieberman:15}).map(([k,z])=>[k,{emb:k,g:'',n:k,color:'#1b4f9c',v:new T.Vector3(EM[k].x,z,-EM[k].y)}]));
+const EH=Object.fromEntries(Object.entries({estacion:12,torre:30,muelle:7,lieberman:15,arena:26,nhr:9}).map(([k,z])=>[k,{emb:k,g:'',n:k,color:'#1b4f9c',v:new T.Vector3(EM[k].x,z,-EM[k].y)}]));
 const HITOS=[LU.find(l=>l.c==='sitio:muni'),...Object.values(EH),...[['bulevar',-90,12,5]].map(([k,x,y,z])=>({hito:k,g:'',n:k,color:'#1b4f9c',v:new T.Vector3(x,z,-y)}))].filter(Boolean),CERCA=()=>vert()?300:230;
 const v3=new T.Vector3(),pan=v=>{v3.copy(v).project(cam);return v3.z<1&&[(v3.x+1)/2*innerWidth,(1-v3.y)/2*innerHeight]};
 function rotulos(){if(W.E.on){VI?.chapas(pan,()=>false);for(const e of glo)e.style.display='none';for(const e of cal)e.style.display='none';const n=W.E.via?.n,x=n&&W.E.via.d<30?(lang==='he'?n[0]:n[1]||n[0]):'';if($('rot').textContent!==x)$('rot').textContent=x;$('rot').hidden=!x;return}const D0=cam.position.distanceTo(K.target),oc=[],lib=(x,y,w,a)=>{if(oc.some(o=>Math.abs(o[0]-x)<(o[2]+w)/2&&Math.abs(o[1]-y)<(o[3]+a)/2))return false;oc.push([x,y,w,a]);return true};
