@@ -5,6 +5,7 @@ import * as X from './texturas.js';
 import {crearGente} from './gente.js';
 import {crearArboles} from './arboles.js';
 import {crearEmblemas} from './emblemas.js';
+import {letreros} from './letreros.js';
 const rng=X.rng;
 export const CEL=300,H=3.1,Y0=.56,CALZ=.46; // piso de los edificios y nivel de la calzada
 const semilla=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))%2147483646;return h+1};
@@ -122,8 +123,11 @@ export function crear(S,D,LU,movil,EMB){
   const autosP=Q=>{for(let i=0;i<Q.estac.length;i+=3){getC(Q.estac[i],Q.estac[i+1]).au.push([Q.estac[i],Q.estac[i+1],Q.estac[i+2]]);estorba(Q.estac[i],Q.estac[i+1],Q.estac[i+2],2.1,.86)}for(const p of Q.puertas)getC(p[0],p[1]).pu.push(p)};
   const fuera=(v,d)=>{const a=v[2];O.position.set(v[0]+Math.sin(a)*d,Y0+.05,-(v[1]-Math.cos(a)*d));O.rotation.y=a};
   const gPu=junta(pint(caja(1.9,2.5,.1,1.25),0xe9e2d3),pint(caja(1.5,2.25,.14,1.14),0x50636d),pint(caja(.06,2.25,.18,1.14),0xe9e2d3),pint(caja(.08,.5,.22,1.1,0,.2),0x2b2e31),pint(caja(2.5,.14,1.2,2.62,.6),0xdcd3c0),pint(caja(2.3,.1,.9,.02,.45),0xcfc6b4),pint(caja(.34,.5,.1,1.5,.03,1.3),0x8b9094));
-  const montar=c=>{c.lista=true;armar(c);const r=rng(semilla(c.x+'a'+c.z));c.aS=inst(gAu,mAu,c.au,(v,i,m)=>{O.position.set(v[0],CALZ,-v[1]);O.rotation.y=v[2]+(r()<.5?Math.PI:0);O.scale.setScalar(.92+r()*.12);m.setColorAt(i,tc.set(CA[r()*CA.length|0]))},c.fijo);inst(gPu,mVC,c.pu,v=>fuera(v,.04),c.fijo);alumbra(c);quieta(c.fijo);quieta(c.luz)};
+  const montar=c=>{c.lista=true;armar(c);const r=rng(semilla(c.x+'a'+c.z));c.aS=inst(gAu,mAu,c.au,(v,i,m)=>{O.position.set(v[0],CALZ,-v[1]);O.rotation.y=v[2]+(r()<.5?Math.PI:0);O.scale.setScalar(.92+r()*.12);m.setColorAt(i,tc.set(CA[r()*CA.length|0]))},c.fijo);inst(gPu,mVC,c.pu,v=>fuera(v,.04),c.fijo);alumbra(c);ponLetras(c);quieta(c.fijo);quieta(c.luz)};
 
+  // figura de la categoria sobre cada local
+  const mLe=brillo(M(0xffffff,{vertexColors:true}),'diffuseColor.rgb*vec3(.95,.85,.62)');for(const l of LU)if(l.fr)(getC(l.fr[0],l.fr[1]).le??=[]).push([...l.fr,l]);
+  function ponLetras(c){const g=c.le&&letreros(c.le,VER+4.05);if(!g)return;const m=new T.Mesh(g,mLe);m.castShadow=true;c.letra=m;c.fijo.add(m)}
   // ---- mobiliario
   // autos detallados: un grupo chico que ocupa el lugar de los estacionados mas cercanos
   const ND=movil?22:44,detA=new T.InstancedMesh(gAuD,mAu,ND);detA.setColorAt(0,tc);detA.frustumCulled=false;detA.castShadow=detA.receiveShadow=true;detA.count=0;G.add(detA);let tapados=[],ultD=[1e9,1e9];const nada=new T.Matrix4().makeScale(0,0,0);
