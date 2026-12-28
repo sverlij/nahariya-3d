@@ -6,19 +6,19 @@ const tex=(c,srgb=true)=>{const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.Repea
 export const moteado=(base,manchas,n=5000,lado=512,grano=2)=>{const[c,x]=lienzo(lado,lado),r=rng(11);x.fillStyle=base;x.fillRect(0,0,lado,lado);
   for(const[col,k,R]of manchas)for(let i=0;i<k;i++){const X=r()*lado,Y=r()*lado,q=R*(.4+r());for(const dx of[-lado,0,lado])for(const dy of[-lado,0,lado]){if(X+dx+q<0||X+dx-q>lado||Y+dy+q<0||Y+dy-q>lado)continue;const g=x.createRadialGradient(X+dx,Y+dy,0,X+dx,Y+dy,q);g.addColorStop(0,col);g.addColorStop(1,col.replace(/[\d.]+\)$/,'0)'));x.fillStyle=g;x.fillRect(X+dx-q,Y+dy-q,q*2,q*2)}}
   for(let i=0;i<n;i++){x.fillStyle=r()<.5?'rgba(0,0,0,.09)':'rgba(255,255,255,.09)';x.fillRect(r()*lado,r()*lado,grano,grano)}return tex(c)};
-export const asfalto=()=>moteado('#696c70',[['rgba(40,42,46,.22)',16,90],['rgba(150,150,146,.16)',14,80]],22000);
-export const cesped=()=>moteado('#7f9a55',[['rgba(110,140,60,.4)',26,70],['rgba(170,165,95,.3)',20,60]],20000);
-export const tierra=()=>moteado('#c2b492',[['rgba(140,146,92,.42)',22,95],['rgba(214,200,166,.5)',18,80],['rgba(150,132,100,.25)',14,60]],16000);
-export const arena=()=>moteado('#ecd9ab',[['rgba(214,190,140,.4)',24,70]],16000);
-export function baldosa(){const[c,x]=lienzo(512,512),r=rng(4);for(let j=0;j<8;j++)for(let i=0;i<4;i++){const v=206+r()*18|0;x.fillStyle=`rgb(${v},${v-8},${v-24})`;x.fillRect(i*128+(j%2)*64,j*64,128,64);if(j%2&&i===3)x.fillRect(-64,j*64,128,64)}
-  x.strokeStyle='rgba(110,98,78,.55)';x.lineWidth=2.5;for(let j=0;j<8;j++){x.beginPath();x.moveTo(0,j*64);x.lineTo(512,j*64);x.stroke();for(let i=0;i<=4;i++){x.beginPath();x.moveTo(i*128+(j%2)*64,j*64);x.lineTo(i*128+(j%2)*64,j*64+64);x.stroke()}}
+export const asfalto=()=>moteado('#8b929e',[['rgba(110,116,130,.25)',10,90],['rgba(170,174,180,.2)',10,80]],7000);
+export const cesped=()=>moteado('#9fce6a',[['rgba(130,190,86,.45)',22,70],['rgba(190,220,120,.35)',18,60]],7000);
+export const tierra=()=>moteado('#cddb9c',[['rgba(168,204,120,.5)',22,95],['rgba(236,224,176,.55)',18,80]],7000);
+export const arena=()=>moteado('#ffe6ad',[['rgba(244,212,150,.4)',20,70]],7000);
+export function baldosa(){const[c,x]=lienzo(512,512),r=rng(4);for(let j=0;j<8;j++)for(let i=0;i<4;i++){const v=232+r()*16|0;x.fillStyle=`rgb(${v},${v-10},${v-32})`;x.fillRect(i*128+(j%2)*64,j*64,128,64);if(j%2&&i===3)x.fillRect(-64,j*64,128,64)}
+  x.strokeStyle='rgba(190,168,130,.5)';x.lineWidth=2.5;for(let j=0;j<8;j++){x.beginPath();x.moveTo(0,j*64);x.lineTo(512,j*64);x.stroke();for(let i=0;i<=4;i++){x.beginPath();x.moveTo(i*128+(j%2)*64,j*64);x.lineTo(i*128+(j%2)*64,j*64+64);x.stroke()}}
   for(let i=0;i<9000;i++){x.fillStyle=r()<.5?'rgba(0,0,0,.05)':'rgba(255,255,255,.08)';x.fillRect(r()*512,r()*512,2,2)}return tex(c)}
 export function fachada(casa,movil){
   const E=movil?2:3,[c,x]=lienzo(256*E,128*E),r=rng(9);x.scale(E,E/2); // 7 m x 3.1 m
-  x.fillStyle='#fff';x.fillRect(0,0,256,256);for(let i=0;i<2600;i++){x.fillStyle=`rgba(${r()<.5?'120,95,60':'255,255,255'},${r()*.07})`;x.fillRect(r()*256,r()*256,1.5,r()*26)}
-  for(let i=0;i<9;i++){const X=r()*256,g=x.createLinearGradient(0,0,0,90);g.addColorStop(0,'rgba(96,78,52,.16)');g.addColorStop(1,'rgba(96,78,52,0)');x.fillStyle=g;x.fillRect(X,0,3+r()*7,90)}
-  const v=(X,W,puerta,pers)=>{const y=puerta?52:76,h=puerta?192:92;x.fillStyle='rgba(70,54,30,.35)';x.fillRect(X-3,y-5,W+10,h+12);x.fillStyle='#f4efe3';x.fillRect(X-5,y-7,W+10,h+12);
-    const g=x.createLinearGradient(X,y,X+W,y+h);g.addColorStop(0,'#b5cdd8');g.addColorStop(.35,'#6f8b99');g.addColorStop(.36,'#93aebb');g.addColorStop(.6,'#4d6470');g.addColorStop(1,'#2b3a44');x.fillStyle=g;x.fillRect(X,y,W,h);
+  x.fillStyle='#fff';x.fillRect(0,0,256,256);for(let i=0;i<500;i++){x.fillStyle=`rgba(${r()<.5?'120,95,60':'255,255,255'},${r()*.07})`;x.fillRect(r()*256,r()*256,1.5,r()*26)}
+  for(let i=0;i<0;i++){const X=r()*256,g=x.createLinearGradient(0,0,0,90);g.addColorStop(0,'rgba(96,78,52,.16)');g.addColorStop(1,'rgba(96,78,52,0)');x.fillStyle=g;x.fillRect(X,0,3+r()*7,90)}
+  const v=(X,W,puerta,pers)=>{const y=puerta?52:76,h=puerta?192:92;x.fillStyle='rgba(120,84,50,.28)';x.fillRect(X-3,y-5,W+10,h+12);x.fillStyle='#f4efe3';x.fillRect(X-5,y-7,W+10,h+12);
+    const g=x.createLinearGradient(X,y,X+W,y+h);g.addColorStop(0,'#cdeaf5');g.addColorStop(.35,'#8fc4dc');g.addColorStop(.36,'#aed9ea');g.addColorStop(.6,'#6ea9c6');g.addColorStop(1,'#4a83a4');x.fillStyle=g;x.fillRect(X,y,W,h);
     x.fillStyle='rgba(240,232,214,.55)';x.fillRect(X+3,y,W*.24,h);
     x.fillStyle='#e9e6df';x.fillRect(X,y-1,W,h*pers);x.fillStyle='rgba(80,74,62,.4)';for(let q=y+3;q<y+h*pers;q+=7)x.fillRect(X,q,W,1.6);
     x.fillStyle='#f7f5ef';x.fillRect(X+W/2-1.6,y,3.2,h);x.fillRect(X,y+h-3,W,3);x.fillStyle='#d9cfb9';if(!puerta)x.fillRect(X-8,y+h+4,W+16,6);x.fillStyle='rgba(60,45,25,.25)';if(!puerta)x.fillRect(X-8,y+h+10,W+16,7)};

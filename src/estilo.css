@@ -29,7 +29,8 @@ header>*{pointer-events:auto}
 .num{display:flex;align-items:center;gap:14px;margin-top:12px}.num button{width:48px;height:48px;border:0;border-radius:10px;background:#e4eaf0;font-size:24px}.num output{font:700 30px Rubik,sans-serif;min-width:2ch;text-align:center}
 #ctl{position:fixed;inset-inline-end:12px;bottom:calc(30px + env(safe-area-inset-bottom,0px));display:grid;gap:6px}
 #ctl button{width:48px;height:48px;border:0;border-radius:12px;background:var(--pap);display:grid;place-items:center;box-shadow:0 2px 8px #14283f44}#ctl .on{background:var(--sol)}#norte .n{fill:#d8392b;stroke:none}#norte .s{fill:#9aa8b5;stroke:none}
-#cred{position:fixed;margin:0;inset-inline-end:6px;bottom:4px;font-size:13px;line-height:1.2;font-weight:400;background:#fffdf8cc;padding:1px 6px;border-radius:4px;max-width:calc(100vw - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cred{position:fixed;margin:0;inset-inline-end:6px;bottom:4px;font-size:13px;line-height:1.2;font-weight:400;background:#fffdf8cc;padding:1px 6px;border-radius:4px;max-width:calc(100vw - 12px)}
+@media(max-width:700px){#cred{font-size:11px;inset-inline:6px;text-align:center}#card,#ctl,#salir{bottom:calc(40px + env(safe-area-inset-bottom,0px))!important}}
 #cred a{color:inherit}
 #load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;background:linear-gradient(#cfe3ee 55%,#2f8aa8 55% 72%,#ead9ab 72%);transition:opacity .6s}#load.off{opacity:0;pointer-events:none}
 #load h1{margin:0;font:700 48px/1.05 Rubik,system-ui,sans-serif;color:var(--azul)}#load p{margin:8px 0 14px}progress{width:220px;accent-color:var(--azul)}
