@@ -43,3 +43,5 @@ Decisiones de esta tanda (28/12/2026):
 - Sombrillas verdes del bulevar: no se pusieron porque no se sabe dónde están. Tampoco se usó una foto del muelle, por dudas sobre el lugar.
 - Arena: horario «sin confirmar». Hotel Madison: su frente se pasó al lado sur, según la foto.
 - La municipalidad y el Madison se dibujan en `src/emblemas.js` (`PROPIOS`), no con los edificios de la ciudad.
+
+28/12/2026 · Claude Code · A pedido de Marcos, tocar una calle muestra un letrero con su nombre, su nombre en hebreo y otra calle cercana, desde el aire y a pie. Si la calle no tiene nombre en los datos, lo dice y nombra la más cercana; los empalmes y rotondas toman el de su avenida. En la rama local `tocar-calles`, **sin publicar**. Probado en Edge con teléfono simulado: 126 de 126 calles con nombre correctas, también a pie y en hebreo, sin errores. Límite: los pasajes y accesos a estacionamientos casi nunca tienen nombre. Falta: aprobación de Marcos.
