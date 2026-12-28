@@ -1,0 +1,6 @@
+// Servidor local: node herramientas/servidor.mjs [puerto]. Sirve la pagina con gzip y /api como en Vercel
+import http from 'node:http';import {readFile,stat} from 'node:fs/promises';import {gzipSync} from 'node:zlib';import {join,extname,normalize,sep} from 'node:path';import {fileURLToPath} from 'node:url';
+import {GET} from '../api/buses.mjs';
+const R=normalize(fileURLToPath(new URL('..',import.meta.url))),M={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png'},C=new Map();
+http.createServer(async(q,s)=>{try{const u=new URL(q.url,'http://x');if(u.pathname==='/api/buses'){const r=await GET();s.writeHead(r.status,Object.fromEntries(r.headers));return s.end(await r.text())}
+  let f=normalize(join(R,decodeURIComponent(u.pathname)));if(!f.startsWith(R)||f.includes(sep+'.git'))throw 0;if((await stat(f)).isDirectory())f=join(f,'index.html');const k=f+(await stat(f)).mtimeMs;C.has(k)||C.set(k,gzipSync(await readFile(f)));s.writeHead(200,{'Content-Type':M[extname(f)]||'application/octet-stream','Content-Encoding':'gzip'});s.end(C.get(k))}catch{s.writeHead(404);s.end()}}).listen(+process.argv[2]||8137,'127.0.0.1',()=>console.log('http://127.0.0.1:'+(+process.argv[2]||8137)));
