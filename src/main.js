@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {crearAcabado} from './acabado.js';
 import {MapControls} from 'three/addons/controls/MapControls.js';
 import {calienta,crear} from './ciudad.js';
 import {crearCaminata} from './caminar.js';
@@ -30,7 +31,7 @@ await new Promise(r=>setTimeout(r,30));
 
 // ---- escena
 const R=new T.WebGLRenderer({canvas:$('gl'),antialias:true});let pr=Math.min(devicePixelRatio,movil?1.6:2);R.setPixelRatio(pr);
-R.debug.checkShaderErrors=location.search.includes('debug');R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;R.toneMapping=T.NeutralToneMapping;
+R.debug.checkShaderErrors=location.search.includes('debug');R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;R.toneMapping=T.NoToneMapping;const AC=crearAcabado(R,movil);
 const S=new T.Scene(),cam=new T.PerspectiveCamera(40,1,3,16000);
 const luz0=MODOS[lee('n3d-luz')]?lee('n3d-luz'):'auto',hSol=new URLSearchParams(location.search).get('sol'),posSol=()=>solEn(hSol?Date.parse(hSol):Date.now());
 const calor=luz0==='noche'||luz0==='auto'&&posSol().alto<=-7?null:calienta(R,cam);
@@ -227,8 +228,8 @@ function cuadro(dt){const iba=!!viaje;
   if(W.E.on){W.paso(dt);K.target.set(W.E.x,0,-W.E.y)}else{K.target.x=Math.max(-1600,Math.min(1900,K.target.x));K.target.z=Math.max(-2600,Math.min(2400,K.target.z));K.target.y*=viaje?1:.98;K.update()}
   const d=cam.position.distanceTo(K.target);if(W.E.on){S.fog.near=90;S.fog.far=1500;cam.near=.2}else{S.fog.near=700+d*1.1;S.fog.far=5200+d*1.6;cam.near=Math.max(2,d/90)}cam.updateProjectionMatrix();
   C.mar.normalScale.setScalar(.24*Math.min(1,350/d));C.detalle(cam.position,movil?.75:1.2);if(!quieto||fr<2)C.mover(quieto?0:dt,K.target,W.E.on||cam.position.y<230,W.E.on);if(L.paso(dt,quieto)&&fr%3===0)sombra=true;if(fr%600===599&&L.sol_())sombra=true;if(VI){VI.paso(dt);if(fr%30===0)VI.noche(L.noche)}if(W.E.on){if(fr%12===0)am=C.ambiente(W.E.x,W.E.y);SO.ambiente({...am,auto:C.autoCerca,via:W.E.via?.d<18?W.E.via.w:0,noche:L.noche});if(C.bocina)SO.bocina()}if(W.E.on||fr%8===0)C.carteles(K.target,W.E.on||cam.position.y<120?(movil?16:30):0);
-  const ext=Math.min(2600,W.E.on?(dir.y<.4?115:75):Math.max(170,d*1.15));if(sombra||(W.E.on&&fr%(movil?3:2)===0)||ult.distanceTo(K.target)>ext*.12||Math.abs(uext-ext)>ext*.12){const c=sol.shadow.camera;c.left=c.bottom=-ext;c.right=c.top=ext;c.near=10;c.far=6000;c.updateProjectionMatrix();sol.target.position.copy(K.target);sol.position.copy(K.target).addScaledVector(dir,3000);R.shadowMap.needsUpdate=fr>0||quieto;if(!fr&&!quieto)sol.shadow.intensity=0;ult.copy(K.target);uext=ext;sombra=!R.shadowMap.needsUpdate}if(R.shadowMap.needsUpdate)sol.shadow.intensity=.8;
-  puntoYo(dt);llegada();puntos.visible=!W.E.on&&(cat==='refugio'||!!RO);for(const m of puntos.children)m.material.size=(movil?12:13)*pr;R.render(S,cam);rotulos();const az=Math.atan2(cam.position.x-K.target.x,cam.position.z-K.target.z);if(iba||viaje||!fr||W.E.on)az0=az;$('norte').hidden=Math.cos(az-az0)>.985;$('norte').firstElementChild.style.transform=`rotate(${az}rad)`;fr++}
+  const ext=Math.min(2600,W.E.on?(dir.y<.4?115:75):Math.max(170,d*1.15));if(sombra||(W.E.on&&fr%(movil?3:2)===0)||ult.distanceTo(K.target)>ext*.12||Math.abs(uext-ext)>ext*.12){const c=sol.shadow.camera;c.left=c.bottom=-ext;c.right=c.top=ext;c.near=10;c.far=6000;c.updateProjectionMatrix();sol.target.position.copy(K.target);sol.position.copy(K.target).addScaledVector(dir,3000);R.shadowMap.needsUpdate=fr>0||quieto;if(!fr&&!quieto)sol.shadow.intensity=0;ult.copy(K.target);uext=ext;sombra=!R.shadowMap.needsUpdate}if(R.shadowMap.needsUpdate)sol.shadow.intensity=1;
+  puntoYo(dt);llegada();puntos.visible=!W.E.on&&(cat==='refugio'||!!RO);for(const m of puntos.children)m.material.size=(movil?12:13)*pr;AC.render(S,cam);rotulos();const az=Math.atan2(cam.position.x-K.target.x,cam.position.z-K.target.z);if(iba||viaje||!fr||W.E.on)az0=az;$('norte').hidden=Math.cos(az-az0)>.985;$('norte').firstElementChild.style.transform=`rotate(${az}rad)`;fr++}
 const ini=location.hash.slice(1);vista(V[ini]?ini:'bulevar',0);addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(V[k])vista(k)});
 let a=performance.now(),ac=0,nc=0,lig=false;
 const paso=n=>{const dt=Math.min(.1,(n-a)/1000);ac+=n-a;a=n;if(!completa)ac=nc=0;else if(++nc===45){const m=ac/45;if(m>36&&m<400){const p0=Math.min(devicePixelRatio,.85);if(pr>p0){pr=Math.max(p0,pr*.8);R.setPixelRatio(pr);talla()}else if(!lig){lig=true;C.ligero();sol.shadow.mapSize.setScalar(1024);sol.shadow.map?.dispose();sol.shadow.map=null;sombra=true}}ac=nc=0}cuadro(dt)};

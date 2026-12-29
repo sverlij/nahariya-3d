@@ -10,26 +10,44 @@ const rng=X.rng;
 export const CEL=300,H=3.1,Y0=.56,CALZ=.46; // piso de los edificios y nivel de la calzada
 const semilla=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))%2147483646;return h+1};
 // estilo juguete: luz difusa sin reflejos. Ademas sus shaders se compilan mucho mas rapido en el telefono
-const M=(c,{roughness,metalness,envMapIntensity,...o}={})=>new T.MeshLambertMaterial({color:c,...o});
+// desgaste por posicion en el mundo: manchas grandes, chorreado en los muros y suciedad al pie
+const RU=`varying vec3 vP;varying vec3 vM;float hR(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.35);return fract(p.x*p.y);}float nR(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hR(i),hR(i+vec2(1,0)),f.x),mix(hR(i+vec2(0,1)),hR(i+vec2(1,1)),f.x),f.y);}`;
+const desgaste=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vP;varying vec3 vM;').replace('#include <project_vertex>',`#include <project_vertex>
+vec4 wR=vec4(transformed,1.);vec3 nW=objectNormal;
+#ifdef USE_INSTANCING
+wR=instanceMatrix*wR;nW=mat3(instanceMatrix)*nW;
+#endif
+vP=(modelMatrix*wR).xyz;vM=mat3(modelMatrix)*nW;`);
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+RU).replace('#include <map_fragment>',`#include <map_fragment>
+{vec3 m=normalize(vM);float al=abs(m.y);vec2 h=al>.6?vP.xz:vec2(vP.x*abs(m.z)+vP.z*abs(m.x),vP.y);
+ float g=nR(h*.045)*.5+nR(h*.21+9.)*.3+nR(h*1.3+3.)*.2;diffuseColor.rgb*=mix(vec3(.7,.69,.68),vec3(1.16,1.15,1.12),g);
+ if(al<.5){float c=nR(vec2(h.x*1.9,h.y*.11));diffuseColor.rgb*=1.-.2*smoothstep(.5,.95,c)*smoothstep(.3,.7,nR(h*.17+31.));diffuseColor.rgb*=mix(vec3(.72,.69,.64),vec3(1.),smoothstep(.55,2.4,vP.y+nR(h*.8)*.8));}}`)};
+const M=(c,o={})=>{const m=new T.MeshStandardMaterial({color:c,roughness:.88,metalness:0,envMapIntensity:1,...o});m.onBeforeCompile=desgaste;m.customProgramCacheKey=()=>'dg';return m};
 const pares=a=>{const r=[];for(let i=0;i<a.length;i+=2)r.push(new T.Vector2(a[i],a[i+1]));return r};
 // lo que no se mueve calcula su posicion una sola vez, no en cada imagen. Volver a llamarla si cambian sus hijos
 export const quieta=o=>{T.Object3D.prototype.updateMatrixWorld.call(o,true);o.updateMatrixWorld=()=>{}};
 export const enP=(p,x,y)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i].y>y)!==(p[j].y>y)&&x<(p[j].x-p[i].x)*(y-p[i].y)/(p[j].y-p[i].y)+p[i].x)c=!c;return c};
 const dentro=(p,x,y,m)=>enP(p,x-m,y-m)&&enP(p,x+m,y-m)&&enP(p,x-m,y+m)&&enP(p,x+m,y+m);
 // tonos segun las fotos aereas: casi todo blanco y crema, algo de arena y gris claro
-const PAL=[0xffffff,0xfffcf5,0xfffaf0,0xfdf8ec,0xffffff,0xfff4de,0xfbeed6,0xf6e6ca,0xf8f7f3,0xeef1f1,0xf3dfc2,0xffffff].map(c=>new T.Color(c)),TEJA=[0xe0683f,0xd4573a,0xec8455].map(c=>new T.Color(c)),CEM=[0xf5f3ec,0xece8de,0xfbfaf6].map(c=>new T.Color(c)),AMA=new T.Color(0xffc53d);
+const PAL=[0xe9e4d8,0xe2dccd,0xd9d1bf,0xe6dfcf,0xdcd6c8,0xcfc4ae,0xd6c6a8,0xc9b797,0xdedbd2,0xc6c6c0,0xc7a988,0xe4e0d6].map(c=>new T.Color(c)),TEJA=[0x9c4a30,0x8a3f2a,0xa85a3c].map(c=>new T.Color(c)),CEM=[0xb9b4a8,0xa7a297,0xcac6ba].map(c=>new T.Color(c)),AMA=new T.Color(0xffc53d);
 
 // ---- brillo nocturno: uN intensidad general, uV fraccion de ventanas con luz
 const uN={value:0},uV={value:0};
-const brillo=(m,f)=>{m.onBeforeCompile=s=>{s.uniforms.uN=uN;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uN;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>\ntotalEmissiveRadiance+=uN*(${f});`)};m.customProgramCacheKey=()=>'br'+f;return m};
-const ventanas=(m,casa)=>{m.onBeforeCompile=s=>{s.uniforms.uN=uN;s.uniforms.uV=uV;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aS;varying float vS;').replace('#include <begin_vertex>','#include <begin_vertex>\nvS=aS;');
+const brillo=(m,f)=>{m.onBeforeCompile=s=>{desgaste(s);s.uniforms.uN=uN;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uN;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>\ntotalEmissiveRadiance+=uN*(${f});`)};m.customProgramCacheKey=()=>'br'+f;return m};
+const ventanas=(m,casa)=>{m.onBeforeCompile=s=>{desgaste(s);s.uniforms.uN=uN;s.uniforms.uV=uV;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aS;varying float vS;').replace('#include <begin_vertex>','#include <begin_vertex>\nvS=aS;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uN,uV;varying float vS;float hv(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
 if(uN>.01){vec2 q=vMapUv,w=vec2(fract(q.x),1.-fract(q.y))*256.;bool iz=w.x<128.;
  vec4 z=${casa?'iz?vec4(44.,94.,52.,72.):vec4(162.,122.,52.,44.)':'iz?vec4(28.,83.,80.,158.):vec4(168.,115.,50.,51.)'};
  vec2 a=fwidth(q)*150.+.7,i=smoothstep(z.xy-a,z.xy+a,w)*(1.-smoothstep(z.xy+z.zw-a,z.xy+z.zw+a,w));
  vec3 k=vec3(floor(q.x*2.),floor(q.y),floor(vS+.5));float h=hv(k+3.1),h2=hv(k+71.7);
  float cor=mix(1.,.62,smoothstep(z.x+z.z*.3+a.x,z.x+z.z*.3-a.x,w.x)),pal=1.-.75*(1.-smoothstep(1.5,2.5+a.x,abs(w.x-z.x-z.z*.5)));
- totalEmissiveRadiance+=step(h,uV)*i.x*i.y*cor*pal*mix(vec3(1.,.62,.28),vec3(.86,.9,1.),step(.8,h2))*(.35+.75*h2)*uN;}`)};m.customProgramCacheKey=()=>'vn'+casa;return m};
+ totalEmissiveRadiance+=step(h,uV)*i.x*i.y*cor*pal*mix(vec3(1.,.62,.28),vec3(.86,.9,1.),step(.8,h2))*(.35+.75*h2)*uN;}`);s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+{vec2 q=vMapUv,w=vec2(fract(q.x),1.-fract(q.y))*256.;bool iz=w.x<128.;vec4 z=${casa?'iz?vec4(44.,94.,52.,72.):vec4(162.,122.,52.,44.)':'iz?vec4(28.,83.,80.,158.):vec4(168.,115.,50.,51.)'};
+ z.y-=z.w*.16;z.w*=1.16;vec2 a=fwidth(q)*150.+.7,i=smoothstep(z.xy-a,z.xy+a,w)*(1.-smoothstep(z.xy+z.zw-a,z.xy+z.zw+a,w));float ma=i.x*i.y;
+ vec3 k=vec3(floor(q.x*2.),floor(q.y),floor(vS+.5));float h=hv(k+3.1),h2=hv(k+17.7),y=(w.y-z.y)/z.w,baja=h<.22?1.:h<.62?h2*.62:.06;
+ float per=ma*smoothstep(baja+.01,baja-.01,y);vec3 lama=mix(vec3(.62,.6,.56),vec3(.8,.78,.73),h2)*(.8+.2*smoothstep(.2,.5,fract(w.y/5.5)));
+ vec3 vid=mix(vec3(.018,.028,.034),vec3(.3,.27,.22),step(.72,h2)*.6*smoothstep(.0,.3,abs((w.x-z.x)/z.z-.5)));
+ diffuseColor.rgb=mix(diffuseColor.rgb,vid,ma*(1.-per));diffuseColor.rgb=mix(diffuseColor.rgb,lama,per);roughnessFactor=mix(roughnessFactor,.06,ma*(1.-per));}`)};m.customProgramCacheKey=()=>'vn'+casa;return m};
 const LUZ=0xffc98a;
 // pide por adelantado los shaders de la vista de dia: se compilan en paralelo mientras se arma la ciudad.
 // Si un material cambia y no coincide, solo se pierde el adelanto: se compila despues, como siempre
@@ -46,7 +64,7 @@ export function crear(S,D,LU,movil,EMB){
   const uvMundo=(g,k)=>{const p=g.attributes.position,u=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){u[i*2]=p.getX(i)/k;u[i*2+1]=p.getZ(i)/k}g.setAttribute('uv',new T.BufferAttribute(u,2));return g};
   const plano=an=>{const s=new T.Shape(pares(an[0]));for(const h of an.slice(1))if(h.length>5)s.holes.push(new T.Path(pares(h)));const g=new T.ShapeGeometry(s);g.rotateX(-Math.PI/2);return g};
   const capa=(l,m,y,k)=>l.length&&poner(uvMundo(mergeGeometries(l.map(plano)),k),m,y);
-  poner(new T.PlaneGeometry(40000,40000,8,8).rotateX(-Math.PI/2),M(0xb9cf8c),-2.5);
+  poner(new T.PlaneGeometry(40000,40000,8,8).rotateX(-Math.PI/2),M(0x7f8658),-2.5);
   const mSu=M(0xffffff,{map:X.tierra()}),mVe=M(0xffffff,{map:X.cesped()}),mAr=M(0xffffff,{map:X.arena()}),mCa=M(0xffffff,{map:X.asfalto()}),mCo=M(0xe9e4d8,{side:T.DoubleSide});
   const mPas=X.baldosa(),mV=M(0xffffff,{map:mPas}),VER=Y0+.06;
   // el suelo de una parte de la ciudad, en pasos sueltos para repartirlos entre imagenes
@@ -60,12 +78,12 @@ export function crear(S,D,LU,movil,EMB){
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));return poner(g,col)};
   terreno(D).forEach(f=>f());
   // ---- agua
-  const nm=X.ondas(),mar=new T.MeshPhongMaterial({color:0x35b3cf,specular:0x6fb6c4,shininess:38,normalMap:nm,normalScale:new T.Vector2(.35,.35)});
+  const nm=X.ondas(),mar=new T.MeshStandardMaterial({color:0x0a5a6e,roughness:.24,normalMap:nm,normalScale:new T.Vector2(.35,.35)});
   capa(D.mar.map(a=>[a]),mar,.22,60);let wx=0;D.mar.forEach(a=>{for(let i=0;i<a.length;i+=2)wx=Math.min(wx,a[i])});
   const lejos=new T.PlaneGeometry(20000,40000).rotateX(-Math.PI/2);lejos.translate(wx-9999,0,0);poner(uvMundo(lejos,60),mar,.21);
   const franja=(l,m,k=4)=>{const P=[],I=[];for(const[a,o1,y1,o2,y2]of l){const p=pares(a),n=p.length,b=P.length/3;for(let i=0;i<n;i++){const A=p[Math.max(i-1,0)],B=p[Math.min(i+1,n-1)],L=A.distanceTo(B)||1,nx=-(B.y-A.y)/L,ny=(B.x-A.x)/L;P.push(p[i].x+nx*o2,y2,-(p[i].y+ny*o2),p[i].x+nx*o1,y1,-(p[i].y+ny*o1));if(i<n-1){const q=b+i*2;I.push(q,q+1,q+2,q+1,q+3,q+2)}}}
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();m.side=T.DoubleSide;return poner(uvMundo(g,k),m)};
-  const agua=new T.MeshPhongMaterial({color:0x4fbdb8,specular:0x6fb6c4,shininess:38,normalMap:nm,normalScale:new T.Vector2(.25,.25)});
+  const agua=new T.MeshStandardMaterial({color:0x1f5a55,roughness:.1,normalMap:nm,normalScale:new T.Vector2(.25,.25)});
   const corto=a=>{const o=[a[0],a[1]];for(let i=2;i<a.length;i+=2){const n=Math.ceil(Math.hypot(a[i]-a[i-2],a[i+1]-a[i-1])/15)||1;for(let k=1;k<=n;k++)o.push(a[i-2]+(a[i]-a[i-2])*k/n,a[i-1]+(a[i+1]-a[i-1])*k/n)}return o};
   franja(D.canal.map(([f,a])=>[corto(a),-(f?2.7:2.7),-.4,f?2.7:2.7,-.4]),agua,7);
   franja(D.canal.flatMap(([f,a])=>[-1,1].map(s=>[corto(a),s*(f?2.2:2.6),-.6,s*(f?3.8:2.65),Y0+.05])),M(0xffffff,{map:X.piedra()}),3);
@@ -88,7 +106,7 @@ export function crear(S,D,LU,movil,EMB){
   // balcon: losa, baranda y sombra; aire acondicionado
   const sin=(g,...q)=>{const n=g.toNonIndexed(),o=new T.BufferGeometry();for(const k of['position','normal','uv']){const a=n.attributes[k],t=a.itemSize,v=[];for(let c=0;c<6;c++)if(!q.includes(c))v.push(...a.array.slice(c*6*t,c*6*t+6*t));o.setAttribute(k,new T.Float32BufferAttribute(v,t))}return o}; // caras de la caja: +x -x +y -y +z -z
   const gBa=junta(sin(caja(1,.16,1.25,.02,.62),5),sin(caja(1,.86,.1,.53,1.2),3),sin(caja(.03,.86,1.2,.53,.6,-.485),2,3,4,5),sin(caja(.03,.86,1.2,.53,.6,.485),2,3,4,5)),gAi=junta(pint(caja(.85,.6,.34,0,.2),0xf3f2ee),pint(caja(.5,.46,.02,0,.38,-.1),0x8b9094));
-  const mT=M(0xfafaf7),mP=M(0x1d2c3f,{roughness:.25}),mB=M(0xe9e0cc),mBl=M(0xffffff),mVC=M(0xffffff,{vertexColors:true});
+  const mT=M(0xd8d8d4),mP=M(0x1d2c3f,{roughness:.25}),mB=M(0xe9e0cc),mBl=M(0xe6e1d6),mVC=M(0xffffff,{vertexColors:true});
   const inst=(g,m,l,fn,dest,som=true)=>{if(!l.length)return;const x=new T.InstancedMesh(g,m,l.length);l.forEach((v,i)=>{O.position.set(0,0,0);O.rotation.set(0,0,0);O.scale.set(1,1,1);fn(v,i,x);O.updateMatrix();x.setMatrixAt(i,O.matrix)});x.castShadow=som;x.receiveShadow=true;x.computeBoundingSphere();(dest||G).add(x);return x};
   // sin balcones encima de un cartel ni en edificios publicos
   const FR=new Map(),kf=(x,y)=>Math.floor(x/9)+','+Math.floor(y/9),PUB=LU.filter(l=>l.st?.pub);for(const l of LU)if(l.fr){const k=kf(l.fr[0],l.fr[1]);FR.has(k)||FR.set(k,[]);FR.get(k).push(l.fr)}
