@@ -61,7 +61,7 @@ Decisiones de esta tanda (29/12/2026):
 - El McDonald's se llama «Gaaton» por la estación de servicio, que está en la entrada sur, no en el bulevar. Va sin vidriera porque no se sabe en qué edificio está.
 - El punto de Leumi es el que da el banco y cae en la esquina de Weizman y HaGaaton.
 
-29/12/2026 · Claude Code · A pedido de Marcos se sumó la guía de **servicios religiosos de NANA** (nana.org.il/religious-services), en la rama `religion`, **sin publicar**. Categoría nueva «Religión y ayuda» con 73 lugares, 54 con punto en el mapa: sinagogas, mikves, guenizá, oficinas y gmajim. Fichas, búsqueda y filtros en cinco idiomas. Los demás lugares no cambiaron.
+29/12/2026 · Claude Code · A pedido de Marcos se sumó la guía de **servicios religiosos de NANA** (nana.org.il/religious-services), **publicada** con su permiso en Vercel y GitHub Pages. Versión anterior: e870619. Categoría nueva «Religión y ayuda» con 73 lugares, 54 con punto en el mapa: sinagogas, mikves, guenizá, oficinas y gmajim. Fichas, búsqueda y filtros en cinco idiomas. Los demás lugares no cambiaron.
 
 Decisiones de esta tanda (29/12/2026):
 - Si NANA y el Consejo Religioso difieren, manda el Consejo: horarios de mikves de invierno y verano, mikve Ussishkin y mikve central de hombres cerradas por reformas, nueve puntos de guenizá. De su web salió también la mikve de mujeres Trumpeldor, que NANA no trae.
