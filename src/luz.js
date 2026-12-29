@@ -7,7 +7,7 @@ export const CIELO_GL='uniform vec3 uA,uH,uG,uS,uSo;vec3 cielo(vec3 r){float y=m
 // noche: cuanto brillan ventanas, carteles y faroles. vent: fraccion de ventanas encendidas
 export const MODOS={
   dia:{alto:c(0x2f6fb8,.85),hor:c(0xb9cfdd,.95),halo:c(0xffe9c4,.7),disco:c(0xffffff,14),nube:c(0xffffff,1.25),nubes:.8,dir:v(-.6,.62,.5),sol:c(0xffecd2),fs:5.2,cie:c(0xc4dcff),sue:c(0x9a8a6c),fh:.35,amb:0,exp:.98,noche:0,vent:0,est:0,cil:.95,ref:0},
-  atardecer:{alto:c(0x3f5f9c),hor:c(0xd9b09c,.92),halo:c(0xff8240,.95),disco:c(0xffdf9e,16),nube:c(0xff9a78),nubes:.85,dir:v(-.94,.2,.3),sol:c(0xffb27c),fs:4.1,cie:c(0xb4c2ea),sue:c(0x6a6058),fh:.6,amb:0,exp:.95,noche:.5,vent:.24,est:.12,cil:1,ref:1},
+  atardecer:{alto:c(0x3f5f9c),hor:c(0xe2b595,1),halo:c(0xff8a3e,1.1),disco:c(0xffdf9e,16),nube:c(0xff9a78),nubes:.85,dir:v(-.94,.2,.3),sol:c(0xffb478),fs:5,cie:c(0xb4c2ea),sue:c(0x6a6058),fh:.75,amb:0,exp:1.12,noche:.5,vent:.24,est:.12,cil:1,ref:1},
   noche:{alto:c(0x050b1e),hor:c(0x1f2c4c),halo:c(0x8fa8d8,.16),disco:c(0xf3f1e2,1.5),nube:c(0x2d3a5c),nubes:.45,dir:v(-.45,.6,.66),sol:c(0x9db6ee),fs:.5,cie:c(0x6f8cd0),sue:c(0x414866),fh:.95,amb:0,exp:1,noche:1,vent:.46,est:1,cil:1,ref:2}};
 // luz automatica: mezcla los tres ambientes segun la altura real del sol y pone el sol en su direccion verdadera
 export function segunSol({alto,az}){const D=MODOS.dia,A=MODOS.atardecer,N=MODOS.noche;if(alto<=-7)return N;const[a,b,e]=alto>=14?[D,D,0]:alto>3?[A,D,(alto-3)/11]:alto>-1?[A,A,0]:[A,N,(-1-alto)/7],o={ref:1};

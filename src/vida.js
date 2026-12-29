@@ -4,15 +4,16 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {crearTransito,salidas,VIEJO} from './transito.js';
 import {h,enlace} from './ficha.js';
+import {marca} from './ciudad.js';
 const HORARIO='https://nahariya-portal.vercel.app/api/transit',ICO={bus:'<svg viewBox="0 0 24 24"><path d="M5 4h14v13H5zM5 11h14M7 17v3M17 17v3"/></svg>',tren:'<svg viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v11H5V5a2 2 0 0 1 2-2zM5 10h14M8 16l-3 5M16 16l3 5"/></svg>'};
 const pinta=(g,c)=>{g=g.index?g.toNonIndexed():g;const k=new T.Color(c),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([k.r,k.g,k.b],i*3);g.setAttribute('color',new T.BufferAttribute(a,3));g.deleteAttribute('uv');return g};
 const caja=(x,y,z,px,py,pz,c)=>pinta(new T.BoxGeometry(x,y,z).translate(px,py,pz),c);
-// bus de juguete: algo mas grande que el real para reconocerlo desde arriba
-const modelo=()=>{const L=[caja(11.4,1.35,2.7,0,1.15,0,0x38b257),caja(11.3,1.1,2.62,0,2.3,0,0x24343d),caja(11.4,.35,2.7,0,3,0,0xffffff),caja(3,.35,1.7,-2,3.3,0,0xe8eef0),caja(.08,1.5,2.3,5.72,2.05,0,0x2b4250),caja(.1,.26,.5,5.74,.95,.85,0xfff2b8),caja(.1,.26,.5,5.74,.95,-.85,0xfff2b8),caja(.1,.24,.4,-5.74,1,.95,0xc92f22),caja(.1,.24,.4,-5.74,1,-.95,0xc92f22)];
+// bus: algo mas grande que el real para reconocerlo desde arriba
+const modelo=()=>{const L=[caja(11.4,1.35,2.7,0,1.15,0,0x2f8f4b),caja(11.3,1.1,2.62,0,2.3,0,0x24343d),caja(11.4,.35,2.7,0,3,0,0xffffff),caja(3,.35,1.7,-2,3.3,0,0xe8eef0),caja(.08,1.5,2.3,5.72,2.05,0,0x2b4250),caja(.1,.26,.5,5.74,.95,.85,0xfff2b8),caja(.1,.26,.5,5.74,.95,-.85,0xfff2b8),caja(.1,.24,.4,-5.74,1,.95,0xc92f22),caja(.1,.24,.4,-5.74,1,-.95,0xc92f22)];
   for(const x of[-4.4,-1.5,1.4,4.6])L.push(caja(.14,1.12,2.66,x,2.3,0,0xffffff));for(const x of[-3.4,3.6])for(const z of[-1.18,1.18])L.push(pinta(new T.CylinderGeometry(.52,.52,.36,12).rotateX(Math.PI/2).translate(x,.52,z),0x17191b));return mergeGeometries(L)};
 export function crearVida({S,R,cam,C,K,D,X,movil,quieto,tarjeta,cerrar,ir,alTocar}){
   const local=/^(localhost|127\.|.*\.vercel\.app$)/.test(location.hostname),TR=crearTransito({calles:D.calles,vias:D.vias,url:local?'/api/buses':'https://nahariya-3d.vercel.app/api/buses'});
-  const MAX=60,mat=new T.MeshLambertMaterial({vertexColors:true}),im=new T.InstancedMesh(modelo(),mat,MAX),O=new T.Object3D();im.count=0;im.castShadow=true;im.frustumCulled=false;im.visible=false;S.add(im);
+  const MAX=60,mat=marca(new T.MeshLambertMaterial({vertexColors:true})),im=new T.InstancedMesh(modelo(),mat,MAX),O=new T.Object3D();im.count=0;im.castShadow=true;im.frustumCulled=false;im.visible=false;S.add(im);
   // via principal, de sur a norte: los vagones van a los dos lados del punto informado
   const RV=TR.RV,o=RV.cerca(-498,-2384,60)[0],f=RV.cerca(442,6,60),via=o&&f.length?RV.camino(o,f,6e3)?.p:null,VS=[0];if(via)for(let i=1;i<via.length;i++)VS.push(VS[i-1]+Math.hypot(via[i][0]-via[i-1][0],via[i][1]-via[i-1][1]));
   const enVia=s=>{s=Math.max(0,Math.min(VS.at(-1)-.01,s));let i=1;while(VS[i]<s)i++;const f=(s-VS[i-1])/(VS[i]-VS[i-1]),A=via[i-1],B=via[i];return[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f,Math.atan2(B[1]-A[1],B[0]-A[0])]};

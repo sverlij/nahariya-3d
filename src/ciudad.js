@@ -14,7 +14,7 @@ const rng=X.rng;
 export const CEL=300,H=3.1,Y0=.56,CALZ=.46; // piso de los edificios y nivel de la calzada
 const semilla=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))%2147483646;return h+1};
 // Materiales. En el nivel alto llevan brillo y reflejo; en el ligero solo luz difusa del sol y del cielo. En los dos, manchas segun el lugar para que nada quede liso
-// gasto: 0 nada, 1 manchas, 2 ademas chorreado y suciedad al pie (muros)
+// gasto: 0 nada, 1 manchas, 2 ademas chorreado y suciedad al pie (muros), 3 ademas briznas de pasto cerca de la camara
 const uRu={value:null},DV='#include <common>\nvarying vec3 vP;varying vec3 vM;',DF='#include <common>\nvarying vec3 vP;varying vec3 vM;uniform sampler2D uRu;';
 const desgaste=(s,g)=>{if(!g)return;s.uniforms.uRu=uRu;s.vertexShader=s.vertexShader.replace('#include <common>',DV).replace('#include <project_vertex>',`#include <project_vertex>
 {vec4 a=vec4(transformed,1.);vec3 b=objectNormal;
@@ -25,7 +25,7 @@ vP=(modelMatrix*a).xyz;vM=mat3(modelMatrix)*b;}`);
   s.fragmentShader=s.fragmentShader.replace('#include <common>',DF).replace('#include <map_fragment>',`#include <map_fragment>
 /*piel*/{vec3 m=normalize(vM);bool mu=abs(m.y)<.6;vec2 h=mu?vec2(vP.x*abs(m.z)+vP.z*abs(m.x),vP.y):vP.xz;vec4 A=texture2D(uRu,h*${alta?'.0117':'.031'}),B=${alta?'texture2D(uRu,h*.083+.37)':'A.gbra'};
 diffuseColor.rgb*=mix(vec3(.7,.69,.68),vec3(1.2,1.19,1.16),A.r*.55+B.r*.45);
-${g>1?`if(mu){float c=texture2D(uRu,vec2(h.x*.19,h.y*.012)).b;diffuseColor.rgb*=1.-.24*smoothstep(.52,.85,c)*smoothstep(.3,.65,A.g);diffuseColor.rgb*=mix(vec3(.7,.67,.62),vec3(1.),smoothstep(.55,2.3,vP.y+B.r*.8));}`:''}}`)};
+${g===3?`float l=distance(cameraPosition,vP);vec2 q=h*vec2(1.7,2.3)${alta?'':'*1.9'},dx=dFdx(q),dy=dFdy(q);if(l<${alta?48:26}.){float f=textureGrad(uRu,q,dx,dy).r${alta?'*.55+textureGrad(uRu,q.yx*3.7+.2,dx.yx*3.7,dy.yx*3.7).g*.45':''};diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.5,.56,.5),vec3(1.5,1.42,1.36),f),smoothstep(${alta?'48.,10.':'26.,7.'},l));}`:''}${g===2?`if(mu){float c=texture2D(uRu,vec2(h.x*.19,h.y*.012)).b;diffuseColor.rgb*=1.-.24*smoothstep(.52,.85,c)*smoothstep(.3,.65,A.g);diffuseColor.rgb*=mix(vec3(.7,.67,.62),vec3(1.),smoothstep(.55,2.3,vP.y+B.r*.8));}`:''}}`)};
 const M=(c,{gasto=1,roughness=.88,metalness=0,envMapIntensity=1,...o}={})=>{uRu.value??=X.ruido();const m=alta?new T.MeshStandardMaterial({color:c,roughness,metalness,envMapIntensity,...o}):new T.MeshLambertMaterial({color:c,...o});m.gasto=gasto;m.onBeforeCompile=s=>desgaste(s,gasto);m.customProgramCacheKey=()=>'dg'+gasto;return m};
 // brillo de la chapa y los vidrios: 0 pintura, 1 vidrio, -1 goma. En el nivel ligero el cielo se refleja con una cuenta simple
 const REFL='{vec3 V=normalize(vViewPosition),r=(vec4(reflect(-V,normal),0.)*viewMatrix).xyz;float F=.04+.8*pow(1.-max(dot(V,normal),0.),4.);outgoingLight+=mix(cielo(r),uH*.25,smoothstep(.1,-.12,r.y))*F*(BR);}\n#include <opaque_fragment>';
@@ -65,10 +65,12 @@ if(uN>.01){vec2 q=vMapUv,w=vec2(fract(q.x),1.-fract(q.y))*256.;bool iz=w.x<128.;
 const LUZ=0xffc98a;
 // pide por adelantado los shaders de la vista de dia: se compilan en paralelo mientras se arma la ciudad.
 // Si un material cambia y no coincide, solo se pierde el adelanto: se compila despues, como siempre
+// autos y buses dejan una marca en la imagen: la luz pintada en el suelo no debe caer sobre sus ruedas
+export const marca=m=>Object.assign(m,{stencilWrite:true,stencilRef:1,stencilZPass:T.ReplaceStencilOp});
 export function calienta(R,cam,destino){
   const S=new T.Scene(),s=new T.DirectionalLight(),g=new T.BoxGeometry(),tx=new T.Texture(),v={vertexColors:true},d={side:T.DoubleSide};s.castShadow=true;S.add(new T.HemisphereLight(),s,s.target);S.fog=new T.Fog(0);
   const pon=(m,i)=>{const o=i?new T.InstancedMesh(g,m,1):new T.Mesh(g,m);if(i>1)o.setColorAt(0,new T.Color());o.receiveShadow=true;S.add(o)};
-  pon(ventanas(M(0,{map:tx,...v}),true));pon(ventanas(M(0,{map:tx,...v}),false));pon(M(0));pon(M(0),1);pon(M(0),2);pon(M(0,d));pon(M(0,{map:tx}));pon(M(0,v),1);pon(M(0,v),2);pon(M(0,{...v,...d}));pon(M(0,{...v,...d}),2);pon(M(0,{transparent:true}));pon(M(0,{map:tx,...d}),2);
+  pon(ventanas(M(0,{map:tx,...v}),true));pon(ventanas(M(0,{map:tx,...v}),false));pon(M(0));pon(M(0),1);pon(M(0),2);pon(M(0,d));pon(M(0,{map:tx}));pon(M(0,v),1);pon(M(0,v),2);pon(M(0,{...v,...d}));pon(M(0,{...v,...d}),2);pon(M(0,{transparent:true}));pon(M(0,{map:tx,...d}),2);pon(M(0,{map:tx,gasto:3}));
   pon(brillo(M(0,v),'pow(diffuseColor.rgb,vec3(3.))*vec3(3.2,2.3,1.3)'),1);pon(brillo(M(0),'diffuseColor.rgb*.75'),2);pon(brillo(M(0,{map:tx}),'diffuseColor.rgb*vec3(2.5,1.95,1.25)'),1);pon(brillo(M(0,v),'diffuseColor.rgb*vec3(.95,.85,.62)'));
   pon(pulido(M(0,{...v,gasto:0})),2);pon(mHojas(),2);for(const costa of[[[0,0,1,1]],null]){const a=crearAgua({hondo:0,claro:0,olas:0,costa,movil:true,nm:tx});if(!costa)a.side=T.DoubleSide;pon(a)}
   if(alta){const pm=new T.PMREMGenerator(R);S.environment=pm.fromScene(new T.Scene(),0,.1,100,{size:16}).texture;pm.dispose()}R.setRenderTarget(destino||null);R.compile(S,cam);R.setRenderTarget(null);return S}
@@ -80,8 +82,7 @@ export function crear(S,D,LU,movil,EMB){
   const uvMundo=(g,k)=>{const p=g.attributes.position,u=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){u[i*2]=p.getX(i)/k;u[i*2+1]=p.getZ(i)/k}g.setAttribute('uv',new T.BufferAttribute(u,2));return g};
   const plano=an=>{const s=new T.Shape(pares(an[0]));for(const h of an.slice(1))if(h.length>5)s.holes.push(new T.Path(pares(h)));const g=new T.ShapeGeometry(s);g.rotateX(-Math.PI/2);return g};
   const capa=(l,m,y,k)=>l.length&&poner(uvMundo(mergeGeometries(l.map(plano)),k),m,y);
-  poner(new T.PlaneGeometry(40000,40000,8,8).rotateX(-Math.PI/2),M(0x7f8658),-2.5);
-  const mSu=M(0xffffff,{map:X.tierra()}),mVe=M(0xffffff,{map:X.cesped()}),mAr=M(0xffffff,{map:X.arena()}),mCa=M(0xffffff,{map:X.asfalto()}),mCo=M(0xe9e4d8,{side:T.DoubleSide});
+  const mSu=M(0xffffff,{map:X.tierra(),gasto:3}),mVe=M(0xffffff,{map:X.cesped(),gasto:3}),mAr=M(0xffffff,{map:X.arena()}),mCa=M(0xffffff,{map:X.asfalto()}),mCo=M(0xe9e4d8,{side:T.DoubleSide});poner(uvMundo(new T.PlaneGeometry(40000,40000,8,8).rotateX(-Math.PI/2),410),mSu,-2.5);
   const mPas=X.baldosa(),mV=M(0xffffff,{map:mPas}),VER=Y0+.06;
   // el suelo de una parte de la ciudad, en pasos sueltos para repartirlos entre imagenes
   const terreno=Q=>[()=>capa(Q.suelo,mSu,Y0,34),()=>{capa(Q.verde,mVe,Y0+.03,16);capa(Q.arena,mAr,Y0+.02,14)},()=>{capa(Q.senda,mV,Y0+.03,3);capa(Q.vereda,mV,VER,3)},()=>capa(Q.calzada,mCa,CALZ,13),()=>muro(Q.calzada,CALZ-.02,VER+.005,mCo,.16)];
@@ -145,7 +146,7 @@ export function crear(S,D,LU,movil,EMB){
 
   // ---- autos: uno detallado para verlo de cerca y otro simple para lejos
   const gAu=crearAuto(false),gAuD=crearAuto(true);
-  const mAu=pulido(M(0xffffff,{vertexColors:true,metalness:.05,gasto:0})),CA=[0xf2f2ef,0xf2f2ef,0xe6e6e2,0xb9bcbe,0x9b9fa2,0x5b6064,0x23262a,0x16181a,0x7e1f1b,0x23406b,0xc4bba8];
+  const mAu=marca(pulido(M(0xffffff,{vertexColors:true,metalness:.05,gasto:0}))),CA=[0xf2f2ef,0xf2f2ef,0xe6e6e2,0xb9bcbe,0x9b9fa2,0x5b6064,0x23262a,0x16181a,0x7e1f1b,0x23406b,0xc4bba8];
   const autosP=Q=>{for(let i=0;i<Q.estac.length;i+=3){getC(Q.estac[i],Q.estac[i+1]).au.push([Q.estac[i],Q.estac[i+1],Q.estac[i+2]]);estorba(Q.estac[i],Q.estac[i+1],Q.estac[i+2],2.1,.86)}for(const p of Q.puertas)getC(p[0],p[1]).pu.push(p)};
   const fuera=(v,d)=>{const a=v[2];O.position.set(v[0]+Math.sin(a)*d,Y0+.05,-(v[1]-Math.cos(a)*d));O.rotation.y=a};
   const gPu=junta(pint(caja(1.9,2.5,.1,1.25),0xe9e2d3),pint(caja(1.5,2.25,.14,1.14),0x50636d),pint(caja(.06,2.25,.18,1.14),0xe9e2d3),pint(caja(.08,.5,.22,1.1,0,.2),0x2b2e31),pint(caja(2.5,.14,1.2,2.62,.6),0xdcd3c0),pint(caja(2.3,.1,.9,.02,.45),0xcfc6b4),pint(caja(.34,.5,.1,1.5,.03,1.3),0x8b9094));
@@ -169,7 +170,7 @@ export function crear(S,D,LU,movil,EMB){
   const farosD=Q=>{for(let i=0;i<Q.luces.length;i+=3){const[x,y,a]=Q.luces.slice(i,i+3);getC(x,y).lu.push([x,y,a]);FO.push([x+Math.cos(a)*1.75,y+Math.sin(a)*1.75,6]);estorba(x,y,a,.09,.09)}};farosD(D);
   for(const[x,y]of D.farolas){getC(x,y).lu.push([x,y,0,1]);FO.push([x,y,4.9]);estorba(x,y,0,.12,.12)}
   // charcos de luz en el suelo: colores por vertice que se apagan hacia el borde, sumados a la imagen
-  const suma=()=>new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),abanico=(P,K)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(K,3));return g};
+  const suma=()=>new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,stencilWrite:true,stencilRef:1,stencilFunc:T.NotEqualStencilFunc}),abanico=(P,K)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(K,3));return g};
   const gCh=(()=>{const P=[],K=[],n=movil?14:20,an=[[0,1],[.28,.74],[.6,.26],[1,0]];for(let i=0;i<n;i++)for(let k=0;k<3;k++){const p=(j,q)=>{const a=(i+j)/n*6.2832;P.push(Math.cos(a)*an[q][0]*9,0,-Math.sin(a)*an[q][0]*9);const c=an[q][1];K.push(c,c,c)};p(0,k);p(0,k+1);p(1,k+1);if(k){p(0,k);p(1,k+1);p(1,k)}}return abanico(P,K)})(),mCh=suma(),mFa=mFar();
   function alumbra(c){const l=c.lu.filter(v=>!v[3]);inst(gLu,mFa,l,v=>{O.position.set(v[0],VER,-v[1]);O.rotation.y=v[2]},c.fijo);const m=inst(gCh,mCh,c.lu,v=>{const k=v[3]?0:1.75;O.position.set(v[0]+Math.cos(v[2])*k,VER+.03,-(v[1]+Math.sin(v[2])*k))},c.luz,false);if(m)m.receiveShadow=false}
   const cv=document.createElement('canvas');cv.width=cv.height=64;{const x=cv.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.12,'rgba(255,255,255,.55)');g.addColorStop(.4,'rgba(255,255,255,.12)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64)}

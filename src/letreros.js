@@ -1,4 +1,4 @@
-// Letrero de juguete sobre cada local, con una figura por categoria. Se unen por celda: un solo dibujo por manzana
+// Letrero sobre cada local, con una figura por categoria que se ve volando. Se unen por celda: un solo dibujo por manzana
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const Q=new T.Color(),pin=(g,c)=>{g=g.index?g.toNonIndexed():g;for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal')g.deleteAttribute(k);const n=g.attributes.position.count,a=new Float32Array(n*3);Q.set(c);for(let i=0;i<n;i++)a.set([Q.r,Q.g,Q.b],i*3);g.setAttribute('color',new T.BufferAttribute(a,3));return g};

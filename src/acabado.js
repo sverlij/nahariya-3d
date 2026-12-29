@@ -8,7 +8,7 @@ const POS='uniform sampler2D tZ;uniform mat4 iP;vec3 pos(vec2 q){vec4 v=iP*vec4(
 export function crearAcabado(R,alta){
   T.ShaderChunk.tonemapping_pars_fragment=T.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',`vec3 CustomToneMapping(vec3 color){${TONO(alta)}}`);R.toneMapping=T.CustomToneMapping;if(!alta)return{render:(S,cam)=>R.render(S,cam),destino:null,baja(){return false}};
   const Q=new T.Mesh(new T.PlaneGeometry(2,2)),C=new T.OrthographicCamera(-1,1,1,-1,0,1),E=new T.Scene();Q.frustumCulled=false;E.add(Q);
-  const med={type:T.HalfFloatType,depthBuffer:false},gr=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,samples:4,depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType)}),ao=new T.WebGLRenderTarget(1,1,{depthBuffer:false}),br=[0,1,2,3].map(()=>new T.WebGLRenderTarget(1,1,med));
+  const med={type:T.HalfFloatType,depthBuffer:false},gr=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,samples:4,stencilBuffer:true,depthTexture:new T.DepthTexture(1,1,T.UnsignedInt248Type,undefined,undefined,undefined,undefined,undefined,undefined,T.DepthStencilFormat)}),ao=new T.WebGLRenderTarget(1,1,{depthBuffer:false}),br=[0,1,2,3].map(()=>new T.WebGLRenderTarget(1,1,med));
   const u={tZ:{value:gr.depthTexture},iP:{value:new T.Matrix4()},P:{value:new T.Matrix4()},px:{value:new T.Vector2()},rin:{value:1}};
   const m=(f,x={},t=false)=>new T.ShaderMaterial({vertexShader:VS,fragmentShader:f,uniforms:{...u,...x},depthTest:false,depthWrite:false,toneMapped:t});
   // cuanto cielo tapa lo que hay alrededor de cada punto
