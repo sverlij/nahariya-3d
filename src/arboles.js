@@ -1,5 +1,6 @@
-// Arboles de juguete (adorno, no inventario): un modelo por tipo, repetido por zonas de 600 m, con version simple de lejos
+// Arboles con hojas (adorno, no inventario): un modelo por tipo, repetido por zonas de 600 m, con version simple de lejos
 import * as T from 'three';
+import {alta} from './calidad.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const lado=(x,y)=>Math.hypot(x,y)<900?200:600; // zonas chicas donde se camina, grandes en las afueras
 const azar=s=>()=>(s=(s*16807)%2147483647)/2147483647;
@@ -26,7 +27,7 @@ const modelo=(t,d)=>mergeGeometries([
   ()=>[tronco(.34,.2,4.2,8),...(d?[tronco(.17,.08,2.6,6,undefined,1.6,.5,3.5),tronco(.17,.08,2.6,6,undefined,-1.3,.9,3.3),tronco(.15,.07,2.4,6,undefined,.1,-1.6,3.6)]:[]),copa(d?74:16,0,6.7,0,2.8,2.3,2.8,d?.92:1.6,[.9,1,.75],7),...(d?[copa(18,1.7,5.5,.7,1.4,1,1.4,.75,[.8,.9,.68],8),copa(18,-1.4,5.7,-1,1.4,1.1,1.4,.75,[.82,.92,.7],9)]:[])],
   ()=>[tronco(.2,.15,6.3,8,[.62,.53,.42]),palma(d?26:13,6.2,d)],
   ()=>[tronco(.12,.1,.9),copa(d?46:12,0,3.7,0,.72,3.3,.72,d?.55:.95,[.5,.62,.5],11)]][t]().map(g=>g.index?g.toNonIndexed():g));
-const mHojas=()=>{const m=new T.MeshStandardMaterial({map:hojas(),vertexColors:true,side:T.DoubleSide,alphaTest:.42,alphaToCoverage:true,roughness:.78,envMapIntensity:.8});m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.a*=1.+.32*max(0.,log2(max(length(dFdx(vMapUv)),length(dFdy(vMapUv)))*1024.));').replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);').replace('#include <opaque_fragment>','outgoingLight+=diffuseColor.rgb*diffuseColor.rgb*vec3(.9,1.1,.3)*max(0.,dot(normalize(vViewPosition),-directionalLights[0].direction))*.9;\n#include <opaque_fragment>')};return m};
+let MH;export const mHojas=()=>{if(MH)return MH;const m=MH=new T[alta?'MeshStandardMaterial':'MeshLambertMaterial']({map:hojas(),vertexColors:true,side:T.DoubleSide,alphaTest:.42,alphaToCoverage:true,...(alta?{roughness:.78,envMapIntensity:.8}:{})});m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.a*=1.+.32*max(0.,log2(max(length(dFdx(vMapUv)),length(dFdy(vMapUv)))*1024.));').replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);').replace('#include <opaque_fragment>','outgoingLight+=diffuseColor.rgb*diffuseColor.rgb*vec3(.9,1.1,.3)*max(0.,dot(normalize(vViewPosition),-directionalLights[0].direction))*.9;\n#include <opaque_fragment>')};return m};
 export function crearArboles(G,Y,M,movil,veto=()=>false){
   const m=mHojas(),O=new T.Object3D(),c=new T.Color(),GE=[0,1,2,3].map(t=>[modelo(t,1),modelo(t,0)]),hechas=[];let cola=[];
   function agrega(D){const zonas=new Map(),pos=[];D.forEach((l,t)=>{let x=0,y=0;for(let i=0;i<l.length;i+=3){x+=l[i];y+=l[i+1];const X=x/10,W=y/10,s=l[i+2]/20,Z=lado(X,W),k=Math.floor(X/Z)+','+Math.floor(W/Z)+','+t+','+Z;if(veto(X,W,t))continue;if(movil&&t!==1&&(i/3)%3===2&&Math.hypot(X,W)>900)continue;zonas.has(k)||zonas.set(k,[]);zonas.get(k).push([X,W,s]);pos.push([X,W,t,s])}});
@@ -34,4 +35,4 @@ export function crearArboles(G,Y,M,movil,veto=()=>false){
   // cada zona se arma cuando le toca, para no frenar la primera imagen
   function arma(z){const n=z.l.length,a=new T.InstancedMesh(GE[z.t][1],m,n);z.l.forEach(([x,y,s],i)=>{const r=Math.abs(Math.sin(x*12.9898+y*78.233)*43758.5453)%1;O.position.set(x,Y,-y);O.rotation.y=r*6.28;O.scale.set(s,s*(.9+r*.25),s);O.updateMatrix();a.setMatrixAt(i,O.matrix);a.setColorAt(i,c.setHSL(.13+r*.12,.3,.86+r*.12))});a.castShadow=true;a.receiveShadow=true;a.computeBoundingSphere();z.m=a;G.add(a);a.updateMatrixWorld(true);a.updateMatrixWorld=()=>{};hechas.push(z)}
   return{agrega,sigue(){const z=cola.shift();if(z)arma(z);return!!z},
-    detalle(p,k,niebla){for(const z of hechas){const d=Math.hypot(Math.max(0,Math.abs(z.x-p.x)-z.Z/2),Math.max(0,Math.abs(z.z-p.z)-z.Z/2),p.y);z.m.visible=d<Math.min(2300*k,niebla*.8);const g=GE[z.t][d<(p.y<30?25:movil?90:200)?0:1];if(z.m.geometry!==g)z.m.geometry=g}}}}
+    detalle(p,k,niebla){for(const z of hechas){const d=Math.hypot(Math.max(0,Math.abs(z.x-p.x)-z.Z/2),Math.max(0,Math.abs(z.z-p.z)-z.Z/2),p.y);z.m.visible=d<Math.min(2300*k,niebla*.8);const g=GE[z.t][d<(p.y<30?25:movil?60:200)?0:1];if(z.m.geometry!==g)z.m.geometry=g}}}}
