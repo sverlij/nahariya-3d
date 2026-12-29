@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><title>Nahariya 3D</title>
+<!-- La torre de agua de Nahariya frente al mar. El dibujo entra en el circulo central, para que ningun telefono lo recorte -->
+<defs><clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath></defs>
+<g clip-path="url(#r)"><path fill="#1b4f9c" d="M0 0h512v512H0z"/><circle cx="352" cy="176" r="58" fill="#ffc53d"/>
+<path fill="#fff" d="M176 128h160v116l-14 26v150H190V270l-14-26z"/><path fill="#d5e1ef" d="M286 128h50v116l-14 26v150h-36z"/>
+<path fill="#3d8bf2" d="M168 96h176v62H168z"/><path fill="#2a6fd0" d="M286 96h58v62h-58z"/><path fill="#ffc53d" d="M198 112h30v30h-30z"/>
+<path fill="#14283f" d="M218 292h24v44h-24zM296 292h16v44h-16z"/>
+<path fill="#27b7c4" d="M0 388c43 0 43-26 86-26s43 26 85 26 43-26 86-26 43 26 85 26 43-26 85-26 43 26 85 26v124H0z"/><path fill="#8be3e6" d="M0 444c43 0 43-24 86-24s43 24 85 24 43-24 86-24 43 24 85 24 43-24 85-24 43 24 85 24v68H0z"/></g></svg>

@@ -9,7 +9,8 @@
 - Cinco idiomas: español, hebreo, inglés, ruso y francés. Un enlace puede abrir en uno: `?lang=he`.
 - Publicado en https://nahariya-3d.vercel.app y en https://sverlij.github.io/nahariya-3d/. Cada cambio en `main` se publica solo en las dos.
 - Entrada con menos ruido visual: buscador con categorías e "Ir a", pocos carteles de lejos, caminar y vista a la derecha.
-- Pieza en la vitrina de Bina Labs, en hebreo e inglés.
+- Pieza en la vitrina de Nexlab (antes Bina Labs), en hebreo e inglés.
+- Al compartir el enlace se ve una imagen de la ciudad con título. Ícono propio, y se puede guardar en la pantalla del teléfono como aplicación.
 
 ## Falta
 - Probar la nueva entrada en un teléfono real y que un nativo lea sus textos en hebreo, ruso y francés.
