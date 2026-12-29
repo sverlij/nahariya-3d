@@ -1,6 +1,6 @@
 # Progreso: Nahariya en 3D
 
-Última actualización: 25 de diciembre de 2026. Cómo está hecho y de dónde sale cada dato: `README.md`.
+Última actualización: 29 de diciembre de 2026. Cómo está hecho y de dónde sale cada dato: `README.md`.
 
 ## Hecho
 - Ciudad en 3D con calles, edificios, bulevar, canal y playa. Modo a pie con sonido, gente y tránsito. Día, atardecer y noche.
@@ -46,4 +46,4 @@ Decisiones de esta tanda (28/12/2026):
 
 28/12/2026 · Claude Code · A pedido de Marcos, tocar una calle muestra un letrero con su nombre, su nombre en hebreo y otra calle cercana, desde el aire y a pie. Si la calle no tiene nombre en los datos, lo dice y nombra la más cercana; los empalmes y rotondas toman el de su avenida. En la rama local `tocar-calles`, **sin publicar**. Probado en Edge con teléfono simulado: 126 de 126 calles con nombre correctas, también a pie y en hebreo, sin errores. Límite: los pasajes y accesos a estacionamientos casi nunca tienen nombre. Falta: aprobación de Marcos.
 
-29/12/2026 · Claude Code · A pedido de Marcos, el mapa pasa del estilo juguete a un **estilo realista**, en la rama `estilo-realista`, **sin publicar**. Luz del cielo, color de fotografía, fachadas con revestimientos y desgaste, árboles con hojas, mar con orilla y espuma, autos nuevos, pasto con grano, atardecer y noche rehechos. Dos niveles: alta en computadoras y ligera en teléfonos, elegidos solos. Las figuras de los rubros sobre los locales se ven volando y se ocultan a pie. Probado en Chromium sin tarjeta gráfica, los dos niveles: cinco idiomas, buscador, fichas, refugio más cercano con su línea roja, GPS simulado, caminar, tocar el mapa y cambios de luz, sin errores de página. Costo por imagen de la ligera frente a la publicada: 10 % más desde el aire y 20 % más a pie. Falta: aprobación de Marcos, Android real y fachadas del bulevar según fotos.
+29/12/2026 · Claude Code · A pedido de Marcos, el mapa pasa del estilo juguete a un **estilo realista**, **publicado** con su permiso en Vercel y GitHub Pages. Versión anterior: c298938. Luz del cielo, color de fotografía, fachadas con revestimientos y desgaste, árboles con hojas, mar con orilla y espuma, autos nuevos, pasto con grano, atardecer y noche rehechos. Dos niveles: alta en computadoras y ligera en teléfonos, elegidos solos. Las figuras de los rubros sobre los locales se ven volando y se ocultan a pie. Probado en Chromium sin tarjeta gráfica, los dos niveles: cinco idiomas, buscador, fichas, refugio más cercano con su línea roja, GPS simulado, caminar, tocar el mapa y cambios de luz, sin errores de página. Costo por imagen de la ligera frente a la publicada: 10 % más desde el aire y 20 % más a pie. Falta: Android real y fachadas del bulevar según fotos.
