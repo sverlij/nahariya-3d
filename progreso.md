@@ -16,7 +16,7 @@
 - Probar la nueva entrada en un teléfono real y que un nativo lea sus textos en hebreo, ruso y francés.
 - Que lean los textos una persona que hable ruso y otra que hable francés, sobre todo el aviso de alarma.
 - Confirmar en la calle los refugios de punto aproximado y los que no tienen punto.
-- Opcional: sumar menús y horarios desde las páginas de los negocios.
+- Opcional: sumar menús desde las páginas de los negocios. Horarios: hechos los que se pudieron leer (29/12/2026); releer cada tanto.
 
 ## Reglas
 - Los refugios son información de seguridad: nunca inventar un punto ni una dirección.
@@ -48,3 +48,12 @@ Decisiones de esta tanda (28/12/2026):
 28/12/2026 · Claude Code · A pedido de Marcos, tocar una calle muestra un letrero con su nombre, su nombre en hebreo y otra calle cercana, desde el aire y a pie. Si la calle no tiene nombre en los datos, lo dice y nombra la más cercana; los empalmes y rotondas toman el de su avenida. En la rama local `tocar-calles`, **sin publicar**. Probado en Edge con teléfono simulado: 126 de 126 calles con nombre correctas, también a pie y en hebreo, sin errores. Límite: los pasajes y accesos a estacionamientos casi nunca tienen nombre. Falta: aprobación de Marcos.
 
 29/12/2026 · Claude Code · A pedido de Marcos, el mapa pasa del estilo juguete a un **estilo realista**, **publicado** con su permiso en Vercel y GitHub Pages. Versión anterior: c298938. Luz del cielo, color de fotografía, fachadas con revestimientos y desgaste, árboles con hojas, mar con orilla y espuma, autos nuevos, pasto con grano, atardecer y noche rehechos. Dos niveles: alta en computadoras y ligera en teléfonos, elegidos solos. Las figuras de los rubros sobre los locales se ven volando y se ocultan a pie. Probado en Chromium sin tarjeta gráfica, los dos niveles: cinco idiomas, buscador, fichas, refugio más cercano con su línea roja, GPS simulado, caminar, tocar el mapa y cambios de luz, sin errores de página. Costo por imagen de la ligera frente a la publicada: 10 % más desde el aire y 20 % más a pie. Falta: Android real y fachadas del bulevar según fotos.
+
+29/12/2026 · Claude Code · A pedido de Marcos, **horarios de 22 negocios** (25 fichas) leídos en la página propia de cada uno, en la rama `horarios`, **sin publicar**. La ficha muestra la fuente con enlace y la fecha de consulta. Cuando la hora depende del Shabat o de «los últimos clientes», dice «Hoy la hora varía» en vez de cerrado, y el filtro «Abierto ahora» no lo cuenta. Probado: cálculo de abierto y cerrado en 28 momentos de la semana, fichas en los cinco idiomas, lista, filtro, propuesta y mapa en alta y ligera, sin errores.
+
+Decisiones de esta tanda (29/12/2026):
+- Solo la página del negocio o de su cadena para esa sucursal, con dirección o teléfono que coincidan. Las guías se contradicen y Google Maps no permite copiar sus horarios.
+- King Kong: sus dos páginas difieren de domingo a miércoles; se puso la hora en que las dos coinciden (dom a mié 23:00).
+- Páginas viejas: Swell (mayo de 2023) y Yesh Po Pizza (agosto de 2024). Conviene confirmarlas por teléfono.
+- Quedan «sin confirmar» porque su sitio no deja leerlo o no lo dice: Aroma, Super-Pharm, correo, Icon Fitness, biblioteca, Mizrahi, Landwer (su página no da horas para Nahariya). Se pueden sumar con una foto del cartel de la puerta.
+- Faltan en el mapa y tienen página oficial: Opticana (HaGaaton 21), banco Leumi (Weizman 64) y McDonald's de la estación de servicio de HaGaaton. Sin agregar hasta que Marcos lo apruebe.

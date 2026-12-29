@@ -564,3 +564,4 @@ for l in L:
 json.dump({'fecha':'2026-12','rubros':[list(v) for v in rub],'ofrece':[list(v) for v in chi],'l':N},open(R/'data/negocios.json','w'),ensure_ascii=False,separators=(',',':'))
 B=[o for o in N if o];print('sacados',len(fuera),'lugares',len(L),'negocios',len(B),{k:sum(1 for o in B if k in o) for k in 'r g c t m f w d q h'.split()},'rubros',len(rub),'ofrece',len(chi),'bytes',(R/'data/negocios.json').stat().st_size);print('sin rubro',sinr)
 no=[x for _,_,q in CR for x in q if not any((l[0]==x[1:] if x[0]=='=' else x.lower() in re.sub('[\u0591-\u05c7]','',l[0]).lower()) for l in L)];print('correcciones sin uso',no)
+import horarios;horarios.suma()

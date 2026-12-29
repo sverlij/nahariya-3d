@@ -1,6 +1,6 @@
 // Contenido de las fichas y panel de compartir, sin nada de 3D: lo usan el mapa y la lista. X da el idioma y los textos del momento
 import {T as TX,LG,LEN,ICAT,nomCat} from './textos.js';
-import {ahora,tramo,idiomas} from './negocios.js';
+import {ahora,tramo,estado,idiomas} from './negocios.js';
 import {pintaQr} from './qr.js';
 export const h=(tag,o={},...k)=>{const e=document.createElement(tag);for(const a in o)a in e?e[a]=o[a]:e.setAttribute(a,o[a]);e.append(...k);return e};
 export const enlace=(u,x,p)=>h('a',{href:u,target:'_blank',rel:'noopener',textContent:x,className:p||''});
@@ -23,6 +23,11 @@ export function crearFicha(X,SV){
   const fono=([k,n,q])=>h('a',{className:'fo',href:'tel:'+n.replace(/[^\d*]/g,'')},h('span',{textContent:X.t.L[k]+(q?' · '+q:'')}),h('bdi',{dir:'ltr',textContent:n}));
   const dias=d=>d.length>2&&d.every((x,k)=>!k||x===d[k-1]+1)?X.t.dias[d[0]]+' '+X.t.a+' '+X.t.dias[d.at(-1)]:d.map(x=>X.t.dias[x]).join(', ');
   function horario(hs,tit){const y=tramo(hs),t=X.t;return h('div',{className:'ho'},h('b',{textContent:tit}),h('span',{className:y?'si':'no',textContent:y?t.abierto+(y[1]==='00:00'&&y[2]==='24:00'?'':' '+t.cierra+' '+y[2]):t.cerrado}),...hs.map(([D,a,b])=>h('p',{},dias(D)+' ',h('bdi',{dir:'ltr',textContent:a+'–'+b}))))}
+  // horario leido en la pagina del negocio: tramos fijos, aclaraciones (codigos en herramientas/horarios.py) y la fuente con su fecha
+  const pega=x=>/־$/.test(x)?x:x+' ',aclara=([c,a,b])=>{const t=X.t,H=t.hn,hs=x=>h('bdi',{dir:'ltr',textContent:x});return c==='s'?[t.dias[6]+' '+H['s'+a]+', ',...(b?[t.cierra+' ',hs(b)]:[H.ult])]:c==='d'?[dias(a)+' '+pega(H.desde),hs(b),', '+H.ult]:c==='v'?[t.dias[5]+' '+pega(H.desde),hs(a),', '+H.antes]:[c==='c'?H.cita:H[c]]};
+  function propio(n){const t=X.t,e=estado(n),y=e&&tramo(n.h);let web='';try{web=new URL(n.hf).hostname.replace(/^www\./,'')}catch{}
+    return[h('div',{className:'ho'},h('b',{textContent:t.hor}),h('span',{className:e?'si':e===null?'du':'no',textContent:e?t.abierto+' '+t.cierra+' '+y[2]:e===null?t.hn.duda:t.cerrado}),...n.h.map(([D,a,b])=>h('p',{},dias(D)+' ',h('bdi',{dir:'ltr',textContent:a+'–'+b}))),...(n.hn||[]).map(x=>h('p',{},...aclara(x)))),
+      h('p',{className:'fu'},t.fte+' ',enlace(n.hf,web),', '+pega(t.hn.leido)+new Date(n.hd+'T12:00').toLocaleDateString(X.lang,{dateStyle:'medium'}).replace(/\.$/,'')+'. '+t.feriado)]}
   function contactos(l){const n=l.nb,t=X.t,r=[],w=/^https?:/.test(l.web)&&l.web,[dom,usr]=w?sitio(w):[];
     const tl=[l.tel,...(n.t||[])].filter(Boolean),mo=tl.find(x=>/^\+9725\d{8}$/.test(x)),wa=n.wa||(n.w==='wa'?w.replace(/\D/g,''):'');tl.forEach(x=>r.push(dato(t.telf,tele(x),llama(x))));r.forEach(e=>e.lastChild.dir='ltr');if(!tl.length)r.push(falta(t.telf));
     // un celular publicado no prueba que tenga WhatsApp: se ofrece probar, sin darlo por confirmado
@@ -33,7 +38,7 @@ export function crearFicha(X,SV){
   // negocio, lugar o baño: v el cuerpo, a los botones ya puestos por quien llama, extra lo propio del mapa
   function negocio(l,a,extra=[]){const t=X.t,n=l.nb,k=i(),v=h('div',{className:'cu'},...foto(l,nom(l))),q=(l.n||nom(l))+' '+l.dir+(n?.z||/נהריה/.test(l.n+l.dir)?'':' נהריה'),osm=l.c.startsWith('o.');
     v.append(h('p',{className:'di',textContent:tipo(l)}));if(l.dir)v.append(h('p',{},h('bdi',{textContent:l.dir})));if(n.q)v.append(h('p',{className:'tu',textContent:t.dudoso}));if(l.cerro){v.append(h('p',{className:'tu',textContent:t.cerroF}));return v}
-    if(n.h)v.append(n.h.length?horario(n.h,n.ok?t.hor:t.horO):h('div',{className:'ho'},h('b',{textContent:t.hor}),h('span',{className:'no',textContent:t.cerrado})));else if(!osm)v.append(falta(t.hor));
+    if(n.hf)v.append(...propio(n));else if(n.h)v.append(n.h.length?horario(n.h,n.ok?t.hor:t.horO):h('div',{className:'ho'},h('b',{textContent:t.hor}),h('span',{className:'no',textContent:t.cerrado})));else if(!osm)v.append(falta(t.hor));
     if(n.d||l.of.length)v.append(h('h3',{textContent:t.ofrece}));if(n.d)v.append(h('p',{textContent:n.d[k]}));if(l.of.length)v.append(h('ul',{className:'of'},...l.of.map(x=>h('li',{textContent:x[k]}))));
     if(l.ap)a.prepend(enlace(busca(q),t.buscaDir,'p'));if(l.tel)a.prepend(h('a',{href:llama(l.tel),textContent:t.llamar}));v.append(a);
     if(!osm)v.append(h('h3',{textContent:t.contacto}),...contactos(l),hablan(l));if(n)v.append(h('div',{className:'act'},enlace(busca(q),t.goog),...extra));
