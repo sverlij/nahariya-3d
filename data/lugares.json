@@ -894,5 +894,8 @@
 ["","paseo","o.lifeguard",-139.0,1807.3,"","","",null,33.022797,35.093012],
 ["","paseo","o.viewpoint",-883.2,-1092.2,"","","",null,32.996652,35.085039],
 ["","paseo","o.viewpoint",-971.9,-1312.1,"","","",null,32.994668,35.084089],
-["","paseo","o.viewpoint",-1038.4,-1496.1,"","","",null,32.993009,35.083377]
+["","paseo","o.viewpoint",-1038.4,-1496.1,"","","",null,32.993009,35.083377],
+["אופטיקנה","salud","vision_or_eye_care_clinic",51.3,-27.7,"+97249922463","https://www.opticana.co.il/storelocator/index/store/?store=35","שדרות הגעתון 21",null,33.00625,35.09505,0,"Opticana"],
+["בנק לאומי","ciudad","bank_or_credit_union",-169.8,29.8,"+97239545522","https://www.leumi.co.il/BranchDetails/962_0","ויצמן 64",null,33.006769,35.092681,0,"Bank Leumi"],
+["מקדונלד'ס געתון","comer","fast_food_restaurant",167.0,-1542.9,"","https://www.mcdonalds.co.il/איתור_מסעדה?store_id=315","תחנת דלק הגעתון",null,32.992587,35.096289,0,"McDonald's Gaaton"]
 ]

@@ -894,5 +894,8 @@
 ["lifeguard-14fe", "", "o.lifeguard", -139.0, 1807.3],
 ["viewpoint-7014", "", "o.viewpoint", -883.2, -1092.2],
 ["viewpoint-7672", "", "o.viewpoint", -971.9, -1312.1],
-["viewpoint-0b23", "", "o.viewpoint", -1038.4, -1496.1]
+["viewpoint-0b23", "", "o.viewpoint", -1038.4, -1496.1],
+["opticana", "אופטיקנה", "vision_or_eye_care_clinic", 51.3, -27.7],
+["bank-leumi", "בנק לאומי", "bank_or_credit_union", -169.8, 29.8],
+["mcdonald-s-gaaton", "מקדונלד'ס געתון", "fast_food_restaurant", 167.0, -1542.9]
 ]

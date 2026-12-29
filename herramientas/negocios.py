@@ -524,10 +524,11 @@ for l in L:
   # su direccion es de otra localidad: sin punto en el mapa y sin vidriera
   if any(q in l[0] for q in OTRA):l[8]=None;l[11:12]=[1]
 open(R/'data/lugares.json','w').write('[\n'+',\n'.join(json.dumps(l,ensure_ascii=False,separators=(',',':')) for l in L)+'\n]')
-rub={};chi={};N=[];usa=collections.Counter();sinr=[]
+SU={s['n']:s for s in json.load(open(R/'data/sumados.json'))['l']};rub={};chi={};N=[];usa=collections.Counter();sinr=[]
 idx=lambda d,v:d.setdefault(tuple(v),len(d))
 for l in L:
   n=l[0];nn=re.sub('[\u0591-\u05c7]','',n)
+  if n in SU:N.append({'r':idx(rub,RT[RK[SU[n]['r']]])});continue
   if not n or l[2].startswith(('o.','sitio:')) or n not in by:N.append(0);continue
   m=lambda r:((r['bbox']['xmin']-35.0945)*KX-l[3])**2+((r['bbox']['ymin']-33.0065)*KY-l[4])**2
   F=sorted(by[n],key=lambda r:(r['phones'] or [''])[0]!=l[5] if l[5] else m(r));r=F[0];k=RK.get((r['taxonomy'] or {}).get('primary') or '');g=''
@@ -564,4 +565,3 @@ for l in L:
 json.dump({'fecha':'2026-12','rubros':[list(v) for v in rub],'ofrece':[list(v) for v in chi],'l':N},open(R/'data/negocios.json','w'),ensure_ascii=False,separators=(',',':'))
 B=[o for o in N if o];print('sacados',len(fuera),'lugares',len(L),'negocios',len(B),{k:sum(1 for o in B if k in o) for k in 'r g c t m f w d q h'.split()},'rubros',len(rub),'ofrece',len(chi),'bytes',(R/'data/negocios.json').stat().st_size);print('sin rubro',sinr)
 no=[x for _,_,q in CR for x in q if not any((l[0]==x[1:] if x[0]=='=' else x.lower() in re.sub('[\u0591-\u05c7]','',l[0]).lower()) for l in L)];print('correcciones sin uso',no)
-import horarios;horarios.suma()

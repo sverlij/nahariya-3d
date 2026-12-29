@@ -244,6 +244,10 @@ for sn,k,n,e,p,tel in sorted(osm,key=lambda o:o[0]):
       if len(l)==11 and d(l)<300 and tok(n)&tok(l[0]) and l[1]==(SIN.get(k) or CON[k]):l+=[0,e]
   if pol or any(l[2]==cl and d(l)<(150 if k in('school','kindergarten') and sn else 25 if sn else 60) for l in LU) or n and any(d(l)<300 and (len(tok(n)&tok(l[0]))>1 or tok(n)&tok(l[0]) and (l[1]==(SIN.get(k) or CON[k]) or l[1] in('ciudad','servicios','paseo'))) for l in LU if len(l)<12 or not l[11]):continue
   pon(n,SIN.get(k) or CON[k],cl,p,tel,en=e)
+# lugares sumados a mano desde su pagina oficial; van al final para no mover a los demas
+for s in json.load(open(R/'data/sumados.json'))['l']:
+  pon(s['n'],s['g'],s['c'],M(Point(s['lon'],s['lat'])),s['tel'],s['web'],s['dir'],en=s['en'])
+  if s.get('suelto'):LU[-1][8]=None
 print('reubicados',mov,'sin ubicacion segura',dud,'puntos genericos',len(GEN),'sumados de OSM',len(LU)-ya)
 for i,p in enumerate(geo):
   if p.area<70:continue

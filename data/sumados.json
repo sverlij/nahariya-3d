@@ -1,0 +1,8 @@
+{
+  "_nota": "Lugares que faltaban en los datos abiertos, tomados a mano de la pagina oficial de cada uno (ubicacion, direccion y telefono). r: rubro de negocios.py. suelto: 1 = sin vidriera, porque no se sabe en que edificio esta. Sus horarios van en herramientas/horarios.py",
+  "l": [
+    {"n": "אופטיקנה", "en": "Opticana", "g": "salud", "c": "vision_or_eye_care_clinic", "r": "optometry", "lat": 33.00625, "lon": 35.09505, "tel": "+97249922463", "dir": "שדרות הגעתון 21", "web": "https://www.opticana.co.il/storelocator/index/store/?store=35"},
+    {"n": "בנק לאומי", "en": "Bank Leumi", "g": "ciudad", "c": "bank_or_credit_union", "r": "bank", "lat": 33.006769, "lon": 35.092681, "tel": "+97239545522", "dir": "ויצמן 64", "web": "https://www.leumi.co.il/BranchDetails/962_0"},
+    {"n": "מקדונלד'ס געתון", "en": "McDonald's Gaaton", "g": "comer", "c": "fast_food_restaurant", "r": "burger_restaurant", "lat": 32.9925871, "lon": 35.0962889, "tel": "", "dir": "תחנת דלק הגעתון", "suelto": 1, "web": "https://www.mcdonalds.co.il/איתור_מסעדה?store_id=315"}
+  ]
+}

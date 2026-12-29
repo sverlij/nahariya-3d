@@ -24,3 +24,4 @@ for i,l in enumerate(L):
 json.dump(ids,open(R/'data/enlaces.json','w',encoding='utf8',newline='\n'),separators=(',',':'))
 open(F,'w',encoding='utf8',newline='\n').write('[\n'+',\n'.join(json.dumps(r,ensure_ascii=False) for r in reg)+'\n]\n')
 print(len(ids),'enlaces,',len(set(ids)),'distintos;',ids[:4],ids[300:308])
+import horarios;horarios.suma() # necesita los enlaces al dia
