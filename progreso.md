@@ -60,3 +60,13 @@ Decisiones de esta tanda (29/12/2026):
 29/12/2026 · Claude Code · A pedido de Marcos se agregaron tres lugares que faltaban, con ubicación, dirección y horario de su página oficial: Opticana (HaGaaton 21), banco Leumi (Weizman 64) y McDonald's Gaaton. Ahora son 899 lugares; los 896 anteriores conservan su enlace. **Publicado** con su permiso.
 - El McDonald's se llama «Gaaton» por la estación de servicio, que está en la entrada sur, no en el bulevar. Va sin vidriera porque no se sabe en qué edificio está.
 - El punto de Leumi es el que da el banco y cae en la esquina de Weizman y HaGaaton.
+
+29/12/2026 · Claude Code · A pedido de Marcos se sumó la guía de **servicios religiosos de NANA** (nana.org.il/religious-services), en la rama `religion`, **sin publicar**. Categoría nueva «Religión y ayuda» con 73 lugares, 54 con punto en el mapa: sinagogas, mikves, guenizá, oficinas y gmajim. Fichas, búsqueda y filtros en cinco idiomas. Los demás lugares no cambiaron.
+
+Decisiones de esta tanda (29/12/2026):
+- Si NANA y el Consejo Religioso difieren, manda el Consejo: horarios de mikves de invierno y verano, mikve Ussishkin y mikve central de hombres cerradas por reformas, nueve puntos de guenizá. De su web salió también la mikve de mujeres Trumpeldor, que NANA no trae.
+- No se pusieron: las horas de «apertura» de sinagogas que NANA tomó de otras guías (no son horarios de rezo), el punto de guenizá de Yeshurun 9 (no está en la lista oficial) y «Abraham Synagogue» (sin dirección).
+- No se copiaron nombres ni celulares de encargados de sinagogas y mikves: la ficha enlaza la lista oficial, que tiene 78 sinagogas.
+- 23 puntos son aproximados y la ficha lo avisa. 19 no tienen punto: falta la dirección, no se pudo ubicar o quedan fuera de la zona dibujada.
+- Dos repetidos se unieron con su ficha buena y sus enlaces viejos siguen abriendo: `synagogue-5bbe` y `judaica-f2ec`.
+- Sin comprobar: la página municipal de Cultura y Judaísmo (nahariya.muni.il/396), que no respondió desde aquí.

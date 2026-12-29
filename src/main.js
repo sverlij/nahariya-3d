@@ -23,10 +23,10 @@ const X_ICO='<svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg>';
 
 try{
 // ---- carga con progreso real
-$('lt').textContent=t.cargando;const TOT=765000;let got=0;
+$('lt').textContent=t.cargando;const TOT=816000;let got=0;
 const baja=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const rd=r.body.getReader(),b=[];for(;;){const{done,value}=await rd.read();if(done)break;b.push(value);got+=value.length;$('lp').value=Math.min(90,got/TOT*90)}return JSON.parse(await new Blob(b).text())};
-const [D0,LR,SV,RJ,MJ,NG,EM,ID]=await Promise.all(['centro','lugares','servicios','refugios','migunyot','negocios','emblemas','enlaces'].map(f=>baja(`data/${f}.json`))),D=abreDatos(D0);
-const {LU,SE}=arma(LR,NG,SV,ID),XF={get t(){return t},get lang(){return lang},prop:''},F=crearFicha(XF,SV),{lugar,tipo}=F;
+const [D0,LR,SV,RJ,MJ,NG,EM,ID,RG]=await Promise.all(['centro','lugares','servicios','refugios','migunyot','negocios','emblemas','enlaces','religion'].map(f=>baja(`data/${f}.json`))),D=abreDatos(D0);
+const {LU,SE}=arma(LR,NG,SV,ID,RG),XF={get t(){return t},get lang(){return lang},prop:''},F=crearFicha(XF,SV),{lugar,tipo}=F;
 const nom=l=>l.emb?EM[l.emb].n[lang]:l.hito?t[l.hito]:F.nom(l);
 await new Promise(r=>setTimeout(r,30));
 
@@ -128,7 +128,7 @@ function fichaS(l,vuela){const lu=l.s?l.lu:l,de=l.s?[]:l.ser;if(!l.s&&de.length=
 // ---- enlace propio de cada ficha: queda en la barra de direcciones y se comparte por WhatsApp o QR
 const idDe=l=>l.emb?'e-'+l.emb:l.id,marca=l=>{if(l)anota(l);const id=l&&idDe(l),u=new URL(location.href);if(u.searchParams.get('n')===(id||null))return;id?u.searchParams.set('n',id):u.searchParams.delete('n');try{history.replaceState(null,'',u)}catch{}};
 const botonC=(l,a)=>{if(idDe(l))a.append(h('button',{type:'button',className:'cp',textContent:t.compartir,onclick:()=>{const c=$('card');c.replaceChildren(cruz(),h('h2',{},h('bdi',{textContent:nom(l)})),F.compartir(idDe(l),nom(l)));c.querySelector('.x').focus()}}))};
-const porEnlace=id=>id.startsWith('e-')?EH[id.slice(2)]:[...LU,...SE].find(l=>l.id===id);
+const porEnlace=id=>id.startsWith('e-')?EH[id.slice(2)]:[...LU,...SE].find(l=>l.id===id||l.al?.includes(id));
 let reab=null,BA=[];mira($('card'));
 function fichaE(l,vuela){const k=l.emb,e=EM[k];if(vuela&&W.E.on)salirCaminar();cerrar();act=l;reab=l;const c=$('card'),a=h('div',{className:'act'}),v=h('div',{className:'cu'},...foto(l,e.n[lang]),h('p',{className:'di',textContent:e.dir[lang]}),h('p',{textContent:e.t[lang]}),a);rutas({lat:e.la,lon:e.lo},a);botonC(l,a);marca(l);if(e.f.length)v.append(h('p',{className:'fu'},t.fte+' ',...e.f.flatMap(([n,u],i)=>[i?', ':'',enlace(u,n)])));c.classList.add('sv','ng');c.replaceChildren(cruz(),h('h2',{textContent:e.n[lang]}),v);c.hidden=false;if(vuela)ir(...VE[k])}
 function abrir(l,vuela){if(l.vh)return l.vh==='todos'?VI.todos():VI.abre(l.vh);if(l.emb)return fichaE(l,vuela);if(l.hito)return vista(l.hito);if(l.edi)return listaEd(l.edi);if(l.rf)return fichaR(l,vuela);if(l.s||l.st)return fichaS(l,vuela);if(l.ap)vuela=false;vuela=volar(l,vuela);cerrar();act=l.ap?null:l;reab=l;const c=$('card'),a=h('div',{className:'act'});
