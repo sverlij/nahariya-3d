@@ -26,6 +26,8 @@ void main(){vec3 c=texture2D(tC,u).rgb,a=texture2D(tC,u+vec2(px.x,0.)).rgb,b=tex
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  gl_FragColor.rgb+=(fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00583))))-.5)/200.;}`,{tC:{value:gr.texture},tA:{value:ao.texture},b0:{value:br[1].texture},b1:{value:br[2].texture},b2:{value:br[3].texture}},true);
+  // los programas preparados de antemano solo sirven si se arman para el mismo destino
+  const ca=R.compileAsync.bind(R);R.compileAsync=(...x)=>{const a=R.getRenderTarget();R.setRenderTarget(gr);const q=ca(...x);R.setRenderTarget(a);return q};
   const pasa=(M,t)=>{Q.material=M;R.setRenderTarget(t);R.render(E,C)},t=new T.Vector2();
   return{destino:gr,baja(){const h=u.rin.value;u.rin.value=0;return!!h},render(S,cam){R.getDrawingBufferSize(t);if(gr.width!==t.x||gr.height!==t.y){gr.setSize(t.x,t.y);ao.setSize(t.x>>1,t.y>>1);br.forEach((b,i)=>b.setSize(Math.max(1,t.x>>i+1),Math.max(1,t.y>>i+1)))}
     R.setRenderTarget(gr);R.render(S,cam);u.px.value.set(1/t.x,1/t.y);u.iP.value.copy(cam.projectionMatrixInverse);u.P.value.copy(cam.projectionMatrix);if(u.rin.value)pasa(mA,ao);
